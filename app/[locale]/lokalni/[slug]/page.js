@@ -12,7 +12,12 @@ import {Link} from '@/i18n/navigation'
 export default async function LokalniProjektDetail({params}) {
   const {slug} = await params
   const t = await getTranslations('lokalniDetail')
-  const projekt = await client.fetch(lokalniProjektDetailQuery, {slug})
+  let projekt
+  try {
+    projekt = await client.fetch(lokalniProjektDetailQuery, {slug})
+  } catch (err) {
+    throw new Error(`Sanity fetch failed for slug "${slug}": ${err.message}`)
+  }
 
   if (!projekt) {
     return (
