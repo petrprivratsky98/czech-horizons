@@ -37,7 +37,10 @@ export default async function LokalniProjektDetail({params}) {
     )
   }
 
-  const hlavniFotkaUrl = projekt.hlavniFotka ? urlFor(projekt.hlavniFotka).width(1600).height(900).url() : null
+  const hlavniFotkaUrl = projekt.hlavniFotka?.asset?._ref
+    ? urlFor(projekt.hlavniFotka).width(1600).height(900).url()
+    : null
+  const galerie = (projekt.galerie ?? []).filter((obrazek) => obrazek?.asset?._ref)
   const months = t.raw('months')
 
   const formatDate = (dateStr) => {
@@ -187,7 +190,7 @@ export default async function LokalniProjektDetail({params}) {
       )}
 
       {/* Galerie */}
-      {projekt.galerie && projekt.galerie.length > 0 && (
+      {galerie.length > 0 && (
         <section style={{background: C.cream, padding: 'clamp(60px, 8vw, 120px) clamp(24px, 5vw, 80px)'}}>
           <div style={{maxWidth: 1400, margin: '0 auto'}}>
             <div style={{fontSize: 'clamp(12px, 0.9vw, 16px)', letterSpacing: '0.2em', textTransform: 'uppercase', fontWeight: 700, marginBottom: 20, color: C.orange}}>
@@ -197,7 +200,7 @@ export default async function LokalniProjektDetail({params}) {
               {t('galleryHeading')}<span style={{color: C.orange}}>.</span>
             </h2>
             <div style={{display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))', gap: 16}}>
-              {projekt.galerie.map((obr, i) => (
+              {galerie.map((obr, i) => (
                 <div key={i} style={{
                   aspectRatio: '4 / 3',
                   backgroundImage: `url(${urlFor(obr).width(800).url()})`,
