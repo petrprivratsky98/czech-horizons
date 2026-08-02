@@ -30,10 +30,11 @@ export default function Nav() {
   }, [menuOpen])
 
   const NAV_LINKS = [
-    {href: '/#eventy',                   label: t('events')},
-    {href: '/lokalni/bylinkova-zahrada', label: t('garden'), isLink: true},
-    {href: '/#programy',                 label: t('programs')},
-    {href: '/#o-nas',                    label: t('about')},
+    {href: '/#eventy',                       label: t('events')},
+    {href: '/lokalni/bylinkova-zahrada',     label: t('garden'), isLink: true},
+    {href: '/lokalni/prahabezodpadku',        label: '#PBOdpadu', isLink: true},
+    {href: '/#programy',                     label: t('programs')},
+    {href: '/#o-nas',                        label: t('about')},
   ]
 
   const PROJECT_LINKS = [

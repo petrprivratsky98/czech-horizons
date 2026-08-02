@@ -10,7 +10,7 @@ import Footer from '@/app/components/Footer'
 import {Link} from '@/i18n/navigation'
 
 export default async function LokalniProjektDetail({params}) {
-  const {slug} = await params
+  const {locale, slug} = await params
   const t = await getTranslations('lokalniDetail')
   let projekt
   try {
@@ -50,6 +50,22 @@ export default async function LokalniProjektDetail({params}) {
   }
 
   const obdobi = `${formatDate(projekt.obdobiOd)} — ${formatDate(projekt.obdobiDo)}`
+  const showCleanupGuide = slug === 'prahabezodpadku'
+  const cleanupGuide = locale === 'en' ? {
+    label: 'Organize your own cleanup',
+    title: 'Want to create a similar event?',
+    description: 'Download our practical guide based on the experience of #PrahaBezOdpadků. It covers planning, cooperation with the municipality, promotion, safety and four ready-to-use templates.',
+    note: 'The guide is currently available in Czech.',
+    button: 'Download the guide (PDF)',
+    features: ['A four-week preparation plan', 'Equipment and safety checklists', 'A sample schedule and briefing'],
+  } : {
+    label: 'Uspořádejte vlastní úklid',
+    title: 'Chcete vytvořit podobnou akci?',
+    description: 'Stáhněte si praktického průvodce, který vznikl ze zkušeností projektu #PrahaBezOdpadků. Provede vás přípravou, domluvou s městem, propagací, bezpečností i zakončením akce.',
+    note: '20 stran · 4 praktické šablony · PDF zdarma',
+    button: 'Stáhnout průvodce (PDF)',
+    features: ['Plán přípravy na čtyři týdny', 'Checklist vybavení a bezpečnosti', 'Vzorový harmonogram a briefing'],
+  }
 
   return (
     <main>
@@ -159,7 +175,7 @@ export default async function LokalniProjektDetail({params}) {
                 const status = new Date(a.datum) < new Date() ? t('statusDone') : t('statusUpcoming')
 
                 return (
-                  <div key={a._id} style={{
+                  <div key={a._id} className="local-project-event-card" style={{
                     background: `${C.cream}06`,
                     border: `1.5px solid ${C.cream}15`,
                     borderRadius: 20,
@@ -167,23 +183,78 @@ export default async function LokalniProjektDetail({params}) {
                     display: 'grid', gridTemplateColumns: 'auto auto 1fr auto', gap: 'clamp(20px, 2.5vw, 40px)',
                     alignItems: 'center',
                   }}>
-                    <div style={{fontSize: 'clamp(16px, 1.5vw, 22px)', fontWeight: 800, color: C.yellow, fontFamily: 'monospace'}}>
+                    <div className="local-project-event-index" style={{fontSize: 'clamp(16px, 1.5vw, 22px)', fontWeight: 800, color: C.yellow, fontFamily: 'monospace'}}>
                       {String(i + 1).padStart(2, '0')}
                     </div>
-                    <div style={{textAlign: 'center', minWidth: 72}}>
+                    <div className="local-project-event-date" style={{textAlign: 'center', minWidth: 72}}>
                       <div style={{fontSize: 'clamp(32px, 3vw, 48px)', fontWeight: 800, lineHeight: 1, color: C.orange}}>{den}</div>
                       <div style={{fontSize: 11, letterSpacing: '0.15em', fontWeight: 700, color: C.yellow}}>{mesic} {rok}</div>
                     </div>
-                    <div>
+                    <div className="local-project-event-content" style={{minWidth: 0}}>
                       <h3 style={{fontSize: 'clamp(20px, 1.8vw, 28px)', fontWeight: 800, lineHeight: 1.2, margin: '0 0 6px', color: C.cream}}>{a.nazev_en || a.nazev}</h3>
                       {a.misto && <div style={{fontSize: 14, color: `${C.cream}99`}}>📍 {a.misto}</div>}
                     </div>
-                    <div style={{fontSize: 12, letterSpacing: '0.1em', textTransform: 'uppercase', fontWeight: 700, color: new Date(a.datum) < new Date() ? `${C.cream}66` : C.green}}>
+                    <div className="local-project-event-status" style={{fontSize: 12, letterSpacing: '0.1em', textTransform: 'uppercase', fontWeight: 700, color: new Date(a.datum) < new Date() ? `${C.cream}66` : C.green}}>
                       {status}
                     </div>
                   </div>
                 )
               })}
+            </div>
+          </div>
+        </section>
+      )}
+
+      {/* Průvodce komunitním úklidem */}
+      {showCleanupGuide && (
+        <section style={{background: C.creamDark, padding: 'clamp(60px, 8vw, 120px) clamp(24px, 5vw, 80px)'}}>
+          <div style={{
+            maxWidth: 1200, margin: '0 auto', background: C.cream, borderRadius: 28,
+            padding: 'clamp(28px, 5vw, 72px)', display: 'grid',
+            gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))',
+            gap: 'clamp(32px, 5vw, 72px)', alignItems: 'center',
+            border: `1px solid ${C.dark}12`,
+          }}>
+            <div>
+              <div style={{fontSize: 13, letterSpacing: '0.16em', textTransform: 'uppercase', fontWeight: 800, color: C.orange, marginBottom: 18}}>
+                ❋ {cleanupGuide.label}
+              </div>
+              <h2 style={{fontSize: 'clamp(34px, 4vw, 60px)', fontWeight: 800, lineHeight: 1.02, letterSpacing: '-0.035em', color: C.dark, margin: '0 0 24px'}}>
+                {cleanupGuide.title}
+              </h2>
+              <p style={{fontSize: 'clamp(16px, 1.25vw, 20px)', lineHeight: 1.7, color: `${C.ink}cc`, margin: '0 0 30px'}}>
+                {cleanupGuide.description}
+              </p>
+              <a
+                href="/downloads/jak-usporadat-komunitni-uklid-czech-horizons.pdf"
+                download
+                style={{
+                  display: 'inline-flex', alignItems: 'center', gap: 10,
+                  padding: '16px 26px', background: C.orange, color: C.cream,
+                  borderRadius: 999, textDecoration: 'none', fontWeight: 800,
+                  boxShadow: `0 10px 30px ${C.orange}30`,
+                }}
+              >
+                ↓ {cleanupGuide.button}
+              </a>
+              <div style={{fontSize: 13, color: `${C.ink}88`, marginTop: 14}}>{cleanupGuide.note}</div>
+            </div>
+
+            <div style={{background: C.dark, borderRadius: 22, padding: 'clamp(24px, 3vw, 40px)', color: C.cream}}>
+              <div style={{fontSize: 12, letterSpacing: '0.15em', textTransform: 'uppercase', fontWeight: 800, color: C.yellow, marginBottom: 22}}>
+                PDF · Czech Horizons
+              </div>
+              <div style={{fontSize: 'clamp(30px, 3.5vw, 48px)', lineHeight: 1.04, fontWeight: 800, marginBottom: 30}}>
+                Jak uspořádat<br />komunitní úklid
+              </div>
+              <div style={{display: 'grid', gap: 14}}>
+                {cleanupGuide.features.map((feature) => (
+                  <div key={feature} style={{display: 'flex', alignItems: 'flex-start', gap: 12, color: `${C.cream}dd`}}>
+                    <span style={{color: C.green, fontWeight: 800}}>✓</span>
+                    <span>{feature}</span>
+                  </div>
+                ))}
+              </div>
             </div>
           </div>
         </section>
