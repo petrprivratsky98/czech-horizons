@@ -1,5 +1,6 @@
 'use client'
 import {C} from '@/app/components/Colors'
+import {Link} from '@/i18n/navigation'
 
 export default function Error({error, reset}) {
   return (
@@ -24,11 +25,11 @@ export default function Error({error, reset}) {
             padding: '14px 28px', borderRadius: 100, background: C.orange,
             color: C.cream, fontWeight: 700, fontSize: 15, border: 'none', cursor: 'pointer',
           }}>Zkusit znovu</button>
-          <a href="/" style={{
+          <Link href="/" style={{
             padding: '14px 28px', borderRadius: 100, background: `${C.ink}12`,
             color: C.dark, fontWeight: 700, fontSize: 15, textDecoration: 'none',
             display: 'inline-block',
-          }}>← Zpět na homepage</a>
+          }}>← Zpět na homepage</Link>
         </div>
       </div>
     </main>
