@@ -8,6 +8,7 @@ import {PortableText} from '@portabletext/react'
 import Nav from '@/app/components/Nav'
 import Footer from '@/app/components/Footer'
 import {Link} from '@/i18n/navigation'
+import PrahaBezOdpadkuPage from './PrahaBezOdpadkuPage'
 
 export default async function LokalniProjektDetail({params}) {
   const {locale, slug} = await params
@@ -35,6 +36,23 @@ export default async function LokalniProjektDetail({params}) {
         </section>
       </main>
     )
+  }
+
+  if (slug === 'prahabezodpadku') {
+    return PrahaBezOdpadkuPage({
+      projekt,
+      locale,
+      labels: {
+        back: t('back'),
+        label: t('label'),
+        statEvents: t('statEvents'),
+        statParticipants: t('statParticipants'),
+        eventsLabel: t('eventsLabel'),
+        galleryLabel: t('galleryLabel'),
+        statusDone: t('statusDone'),
+        statusUpcoming: t('statusUpcoming'),
+      },
+    })
   }
 
   const hlavniFotkaUrl = projekt.hlavniFotka?.asset?._ref

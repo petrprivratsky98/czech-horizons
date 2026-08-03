@@ -17,6 +17,27 @@ grep -q '#PrahaBezOdpadků' "$PAGE_OUTPUT" || {
   exit 1
 }
 
+grep -q 'data-pbo-layout="refined-hybrid"' "$PAGE_OUTPUT" || {
+  echo "FAIL: ${ROUTE} does not render the refined hybrid layout" >&2
+  exit 1
+}
+
+grep -q 'data-nav-theme="light"' "$PAGE_OUTPUT" || {
+  echo "FAIL: ${ROUTE} does not render a readable light-background navigation theme" >&2
+  exit 1
+}
+
+EVENT_COUNT="$(grep -o 'local-project-event-card' "$PAGE_OUTPUT" | wc -l | tr -d ' ')"
+if [[ "$EVENT_COUNT" != "5" ]]; then
+  echo "FAIL: ${ROUTE} renders ${EVENT_COUNT} cleanup events, expected 5" >&2
+  exit 1
+fi
+
+grep -q 'Park Kaštaňák' "$PAGE_OUTPUT" || {
+  echo "FAIL: ${ROUTE} is missing the fifth cleanup at Park Kaštaňák" >&2
+  exit 1
+}
+
 curl -sS "${BASE_URL}/en" -o "$HOME_OUTPUT"
 grep -q '#PBOdpadu' "$HOME_OUTPUT" || {
   echo "FAIL: desktop/mobile navigation is missing #PBOdpadu" >&2
