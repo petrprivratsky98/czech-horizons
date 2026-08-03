@@ -50,7 +50,8 @@ const COPY = {
 }
 
 function localized(valueCs, valueEn, locale) {
-  return locale === 'en' && valueEn ? valueEn : valueCs
+  const hasEnglishValue = Array.isArray(valueEn) ? valueEn.length > 0 : Boolean(valueEn)
+  return locale === 'en' && hasEnglishValue ? valueEn : valueCs
 }
 
 function validImage(image) {
@@ -77,11 +78,28 @@ function getStartYear(value) {
   return match?.[0] ?? value
 }
 
+function projectTitleWithSoftBreak(title) {
+  const breakAt = title.search(/odpad/i)
+  if (breakAt <= 0) return title
+
+  return (
+    <>
+      {title.slice(0, breakAt)}
+      <wbr />
+      {title.slice(breakAt)}
+    </>
+  )
+}
+
 export default function PrahaBezOdpadkuPage({projekt, locale, labels}) {
   const copy = COPY[locale] ?? COPY.cs
   const title = localized(projekt.nazev, projekt.nazev_en, locale)
   const subtitle = localized(projekt.podnadpis, projekt.podnadpis_en, locale)
   const story = localized(projekt.popis, projekt.popis_en, locale)
+  const hasEnglishStory = Array.isArray(projekt.popis_en) && projekt.popis_en.length > 0
+  const storyLanguage = locale === 'en' && hasEnglishStory ? 'en' : 'cs'
+  const storyCopy = COPY[storyLanguage]
+  const storyBlocks = Array.isArray(story) ? story : []
   const events = projekt.akce ?? []
   const gallery = getGalleryImages(projekt)
   const mainImageUrl = validImage(projekt.hlavniFotka)
@@ -102,7 +120,7 @@ export default function PrahaBezOdpadkuPage({projekt, locale, labels}) {
         <div className={styles.heroTop}>
           <div>
             <div className={styles.eyebrow}>{labels.label}</div>
-            <h1>{title}</h1>
+            <h1 aria-label={title}>{projectTitleWithSoftBreak(title)}</h1>
           </div>
           {subtitle && <p className={styles.heroIntro}>{subtitle}</p>}
         </div>
@@ -131,28 +149,30 @@ export default function PrahaBezOdpadkuPage({projekt, locale, labels}) {
         </dl>
       </header>
 
-      <section className={styles.story} aria-labelledby="pbo-story-heading">
+      <section className={styles.story} aria-labelledby="pbo-story-heading" data-story-layout="editorial-flow">
         <div className={styles.wrap}>
-          <div className={styles.storyHead}>
-            <div>
-              <div className={styles.eyebrow}>{copy.storyLabel}</div>
-              <h2 id="pbo-story-heading">{copy.storyHeading}</h2>
-            </div>
-            {story?.length > 0 && (
-              <div className={styles.portableStory}>
-                <PortableText value={story} />
+          <div lang={storyLanguage}>
+            <div className={styles.storyHead}>
+              <div>
+                <div className={styles.eyebrow}>{storyCopy.storyLabel}</div>
+                <h2 id="pbo-story-heading">{storyCopy.storyHeading}</h2>
               </div>
-            )}
-          </div>
+              {storyBlocks.length > 0 && (
+                <div className={styles.portableStory} data-story-content="portable-text">
+                  <PortableText value={storyBlocks} />
+                </div>
+              )}
+            </div>
 
-          <div className={styles.pillars}>
-            {copy.pillars.map(([heading, body], index) => (
-              <article className={styles.pillar} key={heading}>
-                <span aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>
-                <h3>{heading}</h3>
-                <p>{body}</p>
-              </article>
-            ))}
+            <div className={styles.pillars}>
+              {storyCopy.pillars.map(([heading, body], index) => (
+                <article className={styles.pillar} key={heading}>
+                  <span aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>
+                  <h3>{heading}</h3>
+                  <p>{body}</p>
+                </article>
+              ))}
+            </div>
           </div>
 
           {gallery.length > 0 && (
