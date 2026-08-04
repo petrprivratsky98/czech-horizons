@@ -10,7 +10,6 @@ export default function PrahaBezOdpadkuEventCard({event}) {
       <div className={`${styles.eventContent} local-project-event-content`}>
         <h3>{event.title}</h3>
         {event.location && <p className={styles.location}>⌖ {event.location}</p>}
-        {event.description && <p className={styles.eventDescription}>{event.description}</p>}
       </div>
       <span className={`${styles.eventStatus} local-project-event-status`}>{event.status}</span>
     </article>
