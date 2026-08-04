@@ -281,6 +281,8 @@
   max-width: 800px;
   margin-bottom: 46px;
   color: var(--pbo-paper);
+  font-weight: 900;
+  font-size: clamp(2.8rem, 5.5vw, 4rem);
 }
 
 .eventList {
