@@ -57,10 +57,10 @@
   max-width: 850px;
   margin: 14px 0 0;
   color: var(--pbo-green);
-  font-size: clamp(3.7rem, 8.6vw, 7rem);
+  font-size: clamp(2.4rem, 5.2vw, 4.5rem);
   font-weight: 900;
-  letter-spacing: -0.075em;
-  line-height: 0.9;
+  letter-spacing: -0.06em;
+  line-height: 0.95;
   overflow-wrap: anywhere;
 }
 
@@ -74,7 +74,7 @@
 
 .heroMedia {
   position: relative;
-  height: clamp(330px, 44vw, 500px);
+  height: clamp(200px, 26vw, 320px);
   margin: 0;
   overflow: hidden;
   border-radius: 26px;
@@ -518,7 +518,7 @@
   }
 
   .hero h1 {
-    font-size: clamp(3.2rem, 16vw, 4.5rem);
+    font-size: clamp(2.2rem, 10vw, 3rem);
   }
 
   .heroIntro {
@@ -526,7 +526,7 @@
   }
 
   .heroMedia {
-    height: clamp(300px, 105vw, 420px);
+    height: clamp(200px, 60vw, 280px);
   }
 
   .stats,
@@ -554,7 +554,7 @@
 
 @media (max-width: 480px) {
   .hero h1 {
-    font-size: 3.1rem;
+    font-size: 2.1rem;
   }
 
   .heroMedia figcaption {
