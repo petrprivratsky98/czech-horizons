@@ -74,7 +74,8 @@
 
 .heroMedia {
   position: relative;
-  height: clamp(200px, 26vw, 320px);
+  aspect-ratio: 1875 / 839;
+  height: auto;
   margin: 0;
   overflow: hidden;
   border-radius: 26px;
@@ -87,6 +88,10 @@
   background-position: center;
   background-repeat: no-repeat;
   background-size: cover;
+}
+
+.heroMedia .coverImage {
+  background-size: contain;
 }
 
 .heroMedia figcaption {
@@ -523,10 +528,6 @@
 
   .heroIntro {
     max-width: 100%;
-  }
-
-  .heroMedia {
-    height: clamp(200px, 60vw, 280px);
   }
 
   .stats,
