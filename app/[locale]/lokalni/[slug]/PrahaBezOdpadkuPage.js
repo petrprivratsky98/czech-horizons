@@ -84,9 +84,9 @@ export default function PrahaBezOdpadkuPage({projekt, locale, labels}) {
   const story = localized(projekt.popis, projekt.popis_en, locale)
   const events = projekt.akce ?? []
   const gallery = getGalleryImages(projekt)
-  const mainImageUrl = validImage(projekt.hlavniFotka)
-    ? urlFor(projekt.hlavniFotka).width(1800).height(1000).fit('crop').url()
-    : null
+  // Hero banner je natvrdo v /public — přes admin (Sanity hotspot) se u tohoto
+  // širokoúhlého grafického banneru vždy nevhodně ořezával, viz public/prahabezodpadku-banner.png.
+  const mainImageUrl = '/prahabezodpadku-banner.png'
   const stats = [
     [labels.statEvents, projekt.statPocetAkci ?? events.length],
     [labels.statParticipants, projekt.statPocetUcastniku],
