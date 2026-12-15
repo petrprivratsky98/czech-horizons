@@ -38,7 +38,7 @@ export default async function BylinkoveZahradyPage() {
   const akce = projekt?.akce ?? []
   return (
     <>
-      <Nav />
+      <Nav lightBackground />
       <BylinkoveZahradyClient akce={akce} />
       <Footer />
     </>
