@@ -5,6 +5,8 @@ import Image from 'next/image'
 import {C} from '@/app/components/Colors'
 import {TRUHLIKY as TRUHLIKY_CS} from './data'
 import {TRUHLIKY as TRUHLIKY_EN} from './data-en'
+import {Kucharka} from './Kucharka'
+import {kucharkaBylinky} from './kucharka-data'
 
 // ─── Herb shape classifier (uses Latin names — works in any language) ──────────
 
@@ -540,8 +542,9 @@ function PropRow({label, value, T}) {
   )
 }
 
-function HerbModal({herb, planterColor, onClose, T}) {
+function HerbModal({herb, planterColor, onClose, onRecipes, isEN, T}) {
   const paras = herb.popis ? herb.popis.split('\n\n') : []
+  const pocetReceptu = kucharkaBylinky(herb.latinsky, isEN).recepty.length
   return (
     <div role="dialog" aria-modal="true" aria-label={herb.nazev}
       onClick={e => e.target === e.currentTarget && onClose()}
@@ -564,6 +567,12 @@ function HerbModal({herb, planterColor, onClose, T}) {
               {herb.latinsky}
               {herb.synonymum && <span style={{opacity:0.7}}> · syn. {herb.synonymum}</span>}
             </div>
+            {pocetReceptu > 0 && (
+              <button type="button" onClick={onRecipes} style={{marginTop:14,border:0,cursor:'pointer',fontFamily:'inherit',
+                background:C.dark,color:C.cream,borderRadius:999,padding:'9px 18px',fontSize:14,fontWeight:700,touchAction:'manipulation'}}>
+                {T.recipesLink(pocetReceptu)}
+              </button>
+            )}
           </div>
           <button onClick={onClose} aria-label={T.closeLabel} style={{flexShrink:0,width:44,height:44,borderRadius:100,
             border:`1px solid ${C.creamDark}`,background:C.creamDark,cursor:'pointer',fontSize:22,color:C.dark,
@@ -712,6 +721,7 @@ export function BylinkoveZahradyClient({akce = []}) {
     herbs: (n) => `${n} herb${n === 1 ? '' : 's'}`,
     backToPlanters: '← Back to planters',
     herb: 'Herb', closeLabel: 'Close',
+    recipesLink: (n) => `${n} recipes in the cookbook →`,
     usedFor: 'What it\'s used for', howToGrow: 'How to grow it',
     noteLabel: 'Note / Did you know',
     light: 'Light', water: 'Water', harvest: 'Harvest', lifespan: 'Lifespan',
@@ -739,12 +749,12 @@ export function BylinkoveZahradyClient({akce = []}) {
       {icon:'🙏', title:'Be considerate',   text:'Leave some for others — take only as much as you will actually use.'},
       {icon:'💧', title:'Water helps',      text:'If you see a dry planter, a glass of water will do it good.'},
     ],
-    mapLabel: '003 — Find us',
+    mapLabel: '004 — Find us',
     mapH2a: 'The park behind', mapH2b: 'Tesco.',
     mapAddrLabel: 'Address',
     mapAddr1: 'The park behind Tesco, Hanspaulka', mapAddr2: 'Prague 6 — Dejvice',
     mapGpsLabel: 'GPS coordinates',
-    whyLabel: '004 — Why we created the garden',
+    whyLabel: '005 — Why we created the garden',
     whyH2a: 'A small space', whyH2b: 'with great meaning.',
     whyP1: 'We created the herb garden to give Hanspaulka a little place where people can stop, smell the herbs, learn something new, and maybe take a few leaves home.',
     whyP2: 'It\'s not only about growing plants. We want to support neighbourhood life, show that even a small public space can have meaning, and bring people closer to herbs they know from the kitchen but rarely see growing in front of them.',
@@ -753,7 +763,7 @@ export function BylinkoveZahradyClient({akce = []}) {
       {barva:C.teal,   nadpis:'Neighbourhood ties', text:'The project aims to strengthen local connections, bring different generations together, and test interest in a larger community garden.'},
       {barva:C.orange, nadpis:'Herb education',     text:'We want to show how various herbs look, how they grow, and how they can be incorporated into everyday cooking.'},
     ],
-    supportLabel: '005 — Support the garden',
+    supportLabel: '006 — Support the garden',
     supportH2a: 'Help us keep', supportH2b: 'the garden growing.',
     supportP1: 'If the herb garden makes you happy, you can support it with any voluntary amount by QR payment or bank transfer.',
     supportP2: 'The contribution is fully voluntary. It is not required for using the garden, but we will be very grateful for it. It helps us keep the garden cared for, replenished and ready for everyone who stops by.',
@@ -763,17 +773,17 @@ export function BylinkoveZahradyClient({akce = []}) {
     supportQrLabel: 'QR payment',
     supportAccountLabel: 'Bank account',
     supportAccountNumber: '2002976495 / 2010',
-    involvedLabel: '006 — Get involved',
+    involvedLabel: '007 — Get involved',
     involvedH2a: 'Want to', involvedH2b: 'help?',
     involvedPoints: [
       'Write to us if you\'d like to help with the garden',
       'Send us a recipe using a herb from our garden',
       'Let us know what you\'d like to see in the garden next',
     ],
-    eventsLabel: '007 — Project events',
+    eventsLabel: '008 — Project events',
     eventsPast: 'Past', eventsUpcoming: 'Upcoming',
     eventsCount: (n) => `${n} event${n === 1 ? '' : 's'}`,
-    behindLabel: '008 — Behind the scenes',
+    behindLabel: '009 — Behind the scenes',
     behindH2a: 'How we', behindH2b: 'built it.',
     constructionLabel: 'Construction and materials',
     constructionCards: [
@@ -799,6 +809,7 @@ export function BylinkoveZahradyClient({akce = []}) {
     herbs: (n) => `${n} bylin`,
     backToPlanters: '← Zpět na truhlíky',
     herb: 'bylinka', closeLabel: 'Zavřít',
+    recipesLink: (n) => `${n} ${n < 5 ? 'recepty' : 'receptů'} v kuchařce →`,
     usedFor: 'K čemu se používá', howToGrow: 'Jak ji pěstovat',
     noteLabel: 'Upozornění / zajímavost',
     light: 'Světlo', water: 'Voda', harvest: 'Sklizeň', lifespan: 'Životnost',
@@ -826,12 +837,12 @@ export function BylinkoveZahradyClient({akce = []}) {
       {icon:'🙏', title:'Buďte ohleduplní',       text:'Nechte i pro ostatní — berte jen tolik, kolik opravdu využijete.'},
       {icon:'💧', title:'Zálivka pomůže',         text:'Pokud vidíte suchý truhlík, pomůže mu sklenka vody.'},
     ],
-    mapLabel: '003 — Kde nás najdete',
+    mapLabel: '004 — Kde nás najdete',
     mapH2a: 'Parčík za', mapH2b: 'Tescem.',
     mapAddrLabel: 'Adresa',
     mapAddr1: 'Parčík za Tescem na Hanspaulce', mapAddr2: 'Praha 6 — Dejvice',
     mapGpsLabel: 'GPS souřadnice',
-    whyLabel: '004 — Proč jsme zahrádku vytvořili',
+    whyLabel: '005 — Proč jsme zahrádku vytvořili',
     whyH2a: 'Malé místo', whyH2b: 's velkým smyslem.',
     whyP1: 'Bylinkové zahrady jsme vytvořili proto, aby na Hanspaulce vzniklo malé místo, kde se lidé mohou zastavit, přivonět si k bylinkám, něco se dozvědět a třeba si i pár lístků odnést domů.',
     whyP2: 'Nejde jen o pěstování. Chceme podpořit sousedský život, ukázat, že i malý veřejný prostor může mít smysl, a přiblížit lidem bylinky, které z kuchyně dobře znají, ale málokdy je vidí růst přímo před sebou.',
@@ -840,7 +851,7 @@ export function BylinkoveZahradyClient({akce = []}) {
       {barva:C.teal,   nadpis:'Sousedské vztahy',   text:'Projekt má posílit sousedské vazby, propojit různé generace a ověřit zájem o větší komunitní zahradu.'},
       {barva:C.orange, nadpis:'Edukace o bylinkách', text:'Chceme ukázat, jak různé bylinky vypadají, jak rostou a jak je lze zapojit do každodenní kuchyně.'},
     ],
-    supportLabel: '005 — Podpořte zahrádku',
+    supportLabel: '006 — Podpořte zahrádku',
     supportH2a: 'Pomozte nám', supportH2b: 'zahrádku udržovat.',
     supportP1: 'Pokud vám bylinková zahrádka dělá radost, můžete ji podpořit libovolnou částkou přes QR kód nebo převodem na účet.',
     supportP2: 'Příspěvek je úplně dobrovolný. Pro používání zahrádky není potřeba, ale budeme za něj moc rádi. Pomůže nám udržovat zahrádku opečovanou, doplněnou a připravenou pro každého, kdo se u ní zastaví.',
@@ -850,17 +861,17 @@ export function BylinkoveZahradyClient({akce = []}) {
     supportQrLabel: 'QR platba',
     supportAccountLabel: 'Číslo účtu',
     supportAccountNumber: '2002976495 / 2010',
-    involvedLabel: '006 — Zapojte se',
+    involvedLabel: '007 — Zapojte se',
     involvedH2a: 'Chcete', involvedH2b: 'pomoct?',
     involvedPoints: [
       'Napište nám, pokud chcete se zahrádkou pomoct',
       'Pošlete nám recept s bylinkou z naší zahrádky',
       'Dejte nám vědět, co byste v zahradě chtěli příště',
     ],
-    eventsLabel: '007 — Akce v rámci projektu',
+    eventsLabel: '008 — Akce v rámci projektu',
     eventsPast: 'Proběhlo', eventsUpcoming: 'Nadcházející',
     eventsCount: (n) => `${n} ${n === 1 ? 'akce' : n < 5 ? 'akce' : 'akcí'}`,
-    behindLabel: '008 — Zákulisí zahrádky',
+    behindLabel: '009 — Zákulisí zahrádky',
     behindH2a: 'Jak jsme ji', behindH2b: 'postavili.',
     constructionLabel: 'Konstrukce a materiály',
     constructionCards: [
@@ -886,6 +897,7 @@ export function BylinkoveZahradyClient({akce = []}) {
   const [view, setView] = useState('overview')
   const [selectedIdx, setSelectedIdx] = useState(null)
   const [activeHerb, setActiveHerb] = useState(null)
+  const [kucharkaVyber, setKucharkaVyber] = useState(null)
 
   useEffect(() => {
     const onKey = (e) => {
@@ -908,6 +920,13 @@ export function BylinkoveZahradyClient({akce = []}) {
     setSelectedIdx(idx)
     setView('planter')
     setActiveHerb(null)
+  }
+
+  const handleRecipes = () => {
+    const i = selectedTruhlík ? selectedTruhlík.bylinky.findIndex((b) => b.nazev === activeHerb.nazev) : -1
+    if (i >= 0) setKucharkaVyber({p: selectedIdx, i})
+    setActiveHerb(null)
+    requestAnimationFrame(() => document.getElementById('kucharka')?.scrollIntoView({behavior: 'smooth'}))
   }
 
   const handleBack = () => {
@@ -1025,6 +1044,9 @@ export function BylinkoveZahradyClient({akce = []}) {
             </div>
           </div>
         </section>
+
+        {/* ── Kuchařka ─────────────────────────────────────────────────── */}
+        <Kucharka truhliky={TRUHLIKY} isEN={isEN} vyber={kucharkaVyber} />
 
         {/* ── Map ──────────────────────────────────────────────────────── */}
         <section id="mapa" style={{background:C.dark,padding:'clamp(60px,8vw,100px) clamp(24px,5vw,80px)'}}>
@@ -1319,7 +1341,7 @@ export function BylinkoveZahradyClient({akce = []}) {
       </main>
 
       {activeHerb && (
-        <HerbModal herb={activeHerb} planterColor={selectedTruhlík?.barvaHex ?? C.green} onClose={() => setActiveHerb(null)} T={T}/>
+        <HerbModal herb={activeHerb} planterColor={selectedTruhlík?.barvaHex ?? C.green} onClose={() => setActiveHerb(null)} onRecipes={handleRecipes} isEN={isEN} T={T}/>
       )}
     </>
   )
