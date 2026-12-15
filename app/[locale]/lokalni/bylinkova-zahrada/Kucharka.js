@@ -19,7 +19,7 @@ const SCALE = [1, 0.86, 0.94, 0.8, 0.97, 0.88, 0.92]
 
 const TEXTY = {
   cs: {
-    label: '003 — Kuchařka',
+    label: '002 — Kuchařka',
     h2a: 'Co jste', h2b: 'utrhli?',
     lead: 'Vyberte bylinku ze záhonu. Ukážeme vám, co s ní uvařit, a že na to stačí pár lístků.',
     shuffle: 'Vylosovat recept',
@@ -34,7 +34,7 @@ const TEXTY = {
     ownSubject: 'Recept do kuchařky ze zahrádky',
   },
   en: {
-    label: '003 — Cookbook',
+    label: '002 — Cookbook',
     h2a: 'What did you', h2b: 'pick?',
     lead: 'Choose a herb from the planters. We\'ll show you what to cook with it, and that a few leaves are enough.',
     shuffle: 'Random recipe',

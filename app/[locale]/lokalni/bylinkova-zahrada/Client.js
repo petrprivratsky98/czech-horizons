@@ -7,220 +7,7 @@ import {TRUHLIKY as TRUHLIKY_CS} from './data'
 import {TRUHLIKY as TRUHLIKY_EN} from './data-en'
 import {Kucharka} from './Kucharka'
 import {kucharkaBylinky} from './kucharka-data'
-
-// ─── Herb shape classifier (uses Latin names — works in any language) ──────────
-
-function herbShape(latinsky) {
-  const l = (latinsky || '').toLowerCase()
-  if (/lavandula/.test(l)) return 'lavender'
-  if (/rosmarinus|salvia rosmarinus/.test(l)) return 'rosemary'
-  if (/salvia/.test(l)) return 'sage'
-  if (/petroselinum|anthriscus|coriandrum|galium/.test(l)) return 'parsley'
-  if (/anethum|foeniculum/.test(l)) return 'fennel'
-  if (/mentha|melissa/.test(l)) return 'mint'
-  if (/thymus|santolina/.test(l)) return 'thyme'
-  if (/allium schoenoprasum/.test(l)) return 'chives'
-  if (/sempervivum/.test(l)) return 'rosette'
-  if (/levisticum|apium/.test(l)) return 'lovage'
-  if (/rumex|hypericum|silybum|sideritis/.test(l)) return 'upright'
-  if (/hyssopus|nepeta/.test(l)) return 'hyssop'
-  if (/artemisia/.test(l)) return 'artemisia'
-  return 'bushy'
-}
-
-// ─── Herb SVG shapes ───────────────────────────────────────────────────────────
-
-function HerbShape({type, color, h = 36, seed = 0}) {
-  const lean = ((seed % 5) - 2) * 1.3
-  const sx = 10 + lean * 0.3
-
-  if (type === 'lavender') return (
-    <svg width="20" height={h} viewBox={`0 0 20 ${h}`} fill="none" style={{overflow:'visible',flexShrink:0}}>
-      {[0.65, 0.5].map((y, i) => (
-        <g key={i}>
-          <ellipse cx={sx-3} cy={h*y} rx="2.5" ry="4.5" fill={`${color}55`} transform={`rotate(-28 ${sx-3} ${h*y})`}/>
-          <ellipse cx={sx+3} cy={h*y} rx="2.5" ry="4.5" fill={`${color}55`} transform={`rotate(28 ${sx+3} ${h*y})`}/>
-        </g>
-      ))}
-      <line x1="10" y1={h} x2={sx} y2={h*0.28} stroke={`${color}99`} strokeWidth="1.6" strokeLinecap="round"/>
-      <rect x={sx-2.5} y={h*0.07} width="5" height={h*0.23} rx="2.5" fill={color} opacity="0.92"/>
-      {[h*0.12, h*0.2, h*0.27].map((y, i) => (
-        <g key={i}>
-          <circle cx={sx-3.5} cy={y} r="1.3" fill={color} opacity={0.75-i*0.1}/>
-          <circle cx={sx+3.5} cy={y} r="1.3" fill={color} opacity={0.75-i*0.1}/>
-        </g>
-      ))}
-    </svg>
-  )
-
-  if (type === 'rosemary') return (
-    <svg width="20" height={h} viewBox={`0 0 20 ${h}`} fill="none" style={{overflow:'visible',flexShrink:0}}>
-      <line x1="10" y1={h} x2={sx} y2={h*0.1} stroke={`${color}aa`} strokeWidth="2" strokeLinecap="round"/>
-      {[0.22, 0.36, 0.5, 0.64, 0.78].map((y, i) => (
-        <g key={i}>
-          <line x1={sx} y1={h*y} x2={sx-6-(i%2)*2} y2={h*y-5} stroke={color} strokeWidth="1.3" strokeLinecap="round" opacity="0.78"/>
-          <line x1={sx} y1={h*y} x2={sx+6+(i%2)*2} y2={h*y-5} stroke={color} strokeWidth="1.3" strokeLinecap="round" opacity="0.78"/>
-          <circle cx={sx-7-(i%2)*2} cy={h*y-5} r="1.1" fill={color} opacity="0.6"/>
-          <circle cx={sx+7+(i%2)*2} cy={h*y-5} r="1.1" fill={color} opacity="0.6"/>
-        </g>
-      ))}
-    </svg>
-  )
-
-  if (type === 'sage') return (
-    <svg width="22" height={h} viewBox={`0 0 22 ${h}`} fill="none" style={{overflow:'visible',flexShrink:0}}>
-      <line x1="11" y1={h} x2={sx} y2={h*0.52} stroke={`${color}88`} strokeWidth="2" strokeLinecap="round"/>
-      <ellipse cx={sx} cy={h*0.34} rx={8.5} ry={h*0.34} fill={color} opacity="0.7"/>
-      <ellipse cx={sx-5} cy={h*0.5} rx="5.5" ry={h*0.2} fill={color} opacity="0.52"/>
-      <ellipse cx={sx+5} cy={h*0.5} rx="5.5" ry={h*0.2} fill={color} opacity="0.52"/>
-      <ellipse cx={sx} cy={h*0.2} rx="4.5" ry={h*0.13} fill={`${color}cc`} opacity="0.4"/>
-    </svg>
-  )
-
-  if (type === 'parsley') return (
-    <svg width="18" height={h} viewBox={`0 0 18 ${h}`} fill="none" style={{overflow:'visible',flexShrink:0}}>
-      <line x1="9" y1={h} x2={sx} y2={h*0.08} stroke={`${color}77`} strokeWidth="1.8" strokeLinecap="round"/>
-      {[0.2, 0.36, 0.52, 0.68].map((y, i) => (
-        <g key={i}>
-          <path d={`M${sx},${h*y} Q${sx-5},${h*y-8} ${sx-8},${h*y-13}`} stroke={color} strokeWidth="1.4" fill="none" opacity="0.82" strokeLinecap="round"/>
-          <path d={`M${sx},${h*y} Q${sx+5},${h*y-8} ${sx+8},${h*y-13}`} stroke={color} strokeWidth="1.4" fill="none" opacity="0.82" strokeLinecap="round"/>
-          <circle cx={sx-8} cy={h*y-13} r="2.2" fill={color} opacity="0.65"/>
-          <circle cx={sx+8} cy={h*y-13} r="2.2" fill={color} opacity="0.65"/>
-        </g>
-      ))}
-    </svg>
-  )
-
-  if (type === 'fennel') return (
-    <svg width="18" height={h} viewBox={`0 0 18 ${h}`} fill="none" style={{overflow:'visible',flexShrink:0}}>
-      <line x1="9" y1={h} x2={sx} y2={h*0.05} stroke={`${color}88`} strokeWidth="2" strokeLinecap="round"/>
-      {[0.15, 0.28, 0.42, 0.56, 0.7].map((y, i) => (
-        <g key={i}>
-          <path d={`M${sx},${h*y} Q${sx-5},${h*y-6} ${sx-8},${h*y-10}`} stroke={color} strokeWidth="1.2" fill="none" opacity="0.75" strokeLinecap="round"/>
-          <path d={`M${sx},${h*y} Q${sx+5},${h*y-6} ${sx+8},${h*y-10}`} stroke={color} strokeWidth="1.2" fill="none" opacity="0.75" strokeLinecap="round"/>
-        </g>
-      ))}
-      {[0,60,120,180,240,300].map((a, i) => (
-        <circle key={i} cx={sx + Math.cos(a*Math.PI/180)*4} cy={h*0.06 + Math.sin(a*Math.PI/180)*2.5} r="1.2" fill={`${color}ee`} opacity="0.82"/>
-      ))}
-    </svg>
-  )
-
-  if (type === 'mint') return (
-    <svg width="22" height={h} viewBox={`0 0 22 ${h}`} fill="none" style={{overflow:'visible',flexShrink:0}}>
-      <line x1="11" y1={h} x2={sx} y2={h*0.44} stroke={`${color}88`} strokeWidth="1.8" strokeLinecap="round"/>
-      <ellipse cx={sx} cy={h*0.28} rx="7.5" ry={h*0.28} fill={color} opacity="0.68"/>
-      <ellipse cx={sx-5} cy={h*0.44} rx="5.5" ry={h*0.22} fill={color} opacity="0.5"/>
-      <ellipse cx={sx+5} cy={h*0.44} rx="5.5" ry={h*0.22} fill={color} opacity="0.5"/>
-      <ellipse cx={sx-2} cy={h*0.14} rx="3.5" ry={h*0.13} fill={`${color}bb`} opacity="0.5"/>
-      <ellipse cx={sx+2} cy={h*0.14} rx="3.5" ry={h*0.13} fill={`${color}bb`} opacity="0.5"/>
-    </svg>
-  )
-
-  if (type === 'thyme') return (
-    <svg width="28" height={Math.max(1, Math.round(h*0.55))} viewBox={`0 0 28 ${Math.max(1,Math.round(h*0.55))}`} fill="none" style={{overflow:'visible',flexShrink:0}}>
-      <ellipse cx="14" cy={h*0.36} rx={12.5} ry={h*0.27} fill={color} opacity="0.52"/>
-      <ellipse cx="7" cy={h*0.48} rx="7.5" ry={h*0.18} fill={color} opacity="0.38"/>
-      <ellipse cx="21" cy={h*0.48} rx="7.5" ry={h*0.18} fill={color} opacity="0.38"/>
-      {[4,7,10,13,17,20,24].map((x, i) => (
-        <circle key={i} cx={x} cy={h*0.3-(i%2)*5} r="2.5" fill={color} opacity="0.78"/>
-      ))}
-    </svg>
-  )
-
-  if (type === 'chives') return (
-    <svg width="20" height={h} viewBox={`0 0 20 ${h}`} fill="none" style={{overflow:'visible',flexShrink:0}}>
-      {[-7,-3.5,0,3.5,7].map((x, i) => (
-        <path key={i}
-          d={`M${10+x},${h} Q${10+x+x*0.2+lean*0.3},${h*0.55} ${10+x+x*0.35+lean*0.4},${h*(0.06+i%3*0.03)}`}
-          stroke={color} strokeWidth="2.2" fill="none" opacity={0.65+i*0.04} strokeLinecap="round"/>
-      ))}
-    </svg>
-  )
-
-  if (type === 'rosette') {
-    const rh = Math.max(1, Math.round(h*0.45))
-    return (
-      <svg width="26" height={rh} viewBox={`0 0 26 ${rh}`} fill="none" style={{overflow:'visible',flexShrink:0}}>
-        {[0,40,80,120,160,200,240,280,320].map((a, i) => (
-          <ellipse key={i} cx={13+Math.cos(a*Math.PI/180)*8} cy={rh*0.5+Math.sin(a*Math.PI/180)*5}
-            rx="5" ry="3.5" fill={color} opacity="0.62"
-            transform={`rotate(${a} ${13+Math.cos(a*Math.PI/180)*8} ${rh*0.5+Math.sin(a*Math.PI/180)*5})`}/>
-        ))}
-        <circle cx="13" cy={rh*0.5} r="4.5" fill={`${color}dd`} opacity="0.85"/>
-      </svg>
-    )
-  }
-
-  if (type === 'lovage') return (
-    <svg width="22" height={h} viewBox={`0 0 22 ${h}`} fill="none" style={{overflow:'visible',flexShrink:0}}>
-      <line x1="11" y1={h} x2={sx} y2={h*0.28} stroke={`${color}aa`} strokeWidth="2.2" strokeLinecap="round"/>
-      <path d={`M${sx},${h*0.28} Q${sx-8},${h*0.18} ${sx-11},${h*0.08}`} stroke={color} strokeWidth="1.5" fill="none" opacity="0.82"/>
-      <path d={`M${sx},${h*0.28} Q${sx+8},${h*0.18} ${sx+11},${h*0.08}`} stroke={color} strokeWidth="1.5" fill="none" opacity="0.82"/>
-      <ellipse cx={sx-11} cy={h*0.08} rx="5.5" ry="7.5" fill={color} opacity="0.72"/>
-      <ellipse cx={sx+11} cy={h*0.08} rx="5.5" ry="7.5" fill={color} opacity="0.72"/>
-      <path d={`M${sx},${h*0.5} Q${sx-6},${h*0.4} ${sx-8},${h*0.34}`} stroke={color} strokeWidth="1.3" fill="none" opacity="0.65"/>
-      <path d={`M${sx},${h*0.5} Q${sx+6},${h*0.4} ${sx+8},${h*0.34}`} stroke={color} strokeWidth="1.3" fill="none" opacity="0.65"/>
-      <ellipse cx={sx-8} cy={h*0.34} rx="4" ry="5.5" fill={color} opacity="0.52"/>
-      <ellipse cx={sx+8} cy={h*0.34} rx="4" ry="5.5" fill={color} opacity="0.52"/>
-    </svg>
-  )
-
-  if (type === 'upright') return (
-    <svg width="18" height={h} viewBox={`0 0 18 ${h}`} fill="none" style={{overflow:'visible',flexShrink:0}}>
-      <line x1="9" y1={h} x2={sx} y2={h*0.15} stroke={`${color}99`} strokeWidth="2" strokeLinecap="round"/>
-      {[0.2, 0.38, 0.55, 0.72].map((y, i) => (
-        <g key={i}>
-          <ellipse cx={sx-4} cy={h*y} rx="4" ry="5.5" fill={color} opacity="0.6"
-            transform={`rotate(-20 ${sx-4} ${h*y})`}/>
-          <ellipse cx={sx+4} cy={h*y} rx="4" ry="5.5" fill={color} opacity="0.6"
-            transform={`rotate(20 ${sx+4} ${h*y})`}/>
-        </g>
-      ))}
-    </svg>
-  )
-
-  if (type === 'hyssop') return (
-    <svg width="18" height={h} viewBox={`0 0 18 ${h}`} fill="none" style={{overflow:'visible',flexShrink:0}}>
-      <line x1="9" y1={h} x2={sx} y2={h*0.26} stroke={`${color}99`} strokeWidth="1.6" strokeLinecap="round"/>
-      <rect x={sx-2.2} y={h*0.08} width="4.5" height={h*0.2} rx="2.2" fill={color} opacity="0.9"/>
-      <rect x={sx-5} y={h*0.2} width="3" height={h*0.12} rx="1.5" fill={color} opacity="0.58"
-        transform={`rotate(-15 ${sx-5} ${h*0.2})`}/>
-      <rect x={sx+5} y={h*0.2} width="3" height={h*0.12} rx="1.5" fill={color} opacity="0.58"
-        transform={`rotate(15 ${sx+5} ${h*0.2})`}/>
-      {[0.44, 0.6, 0.75].map((y, i) => (
-        <g key={i}>
-          <ellipse cx={sx-3} cy={h*y} rx="2.5" ry="3.5" fill={`${color}66`} transform={`rotate(-20 ${sx-3} ${h*y})`}/>
-          <ellipse cx={sx+3} cy={h*y} rx="2.5" ry="3.5" fill={`${color}66`} transform={`rotate(20 ${sx+3} ${h*y})`}/>
-        </g>
-      ))}
-    </svg>
-  )
-
-  if (type === 'artemisia') return (
-    <svg width="18" height={h} viewBox={`0 0 18 ${h}`} fill="none" style={{overflow:'visible',flexShrink:0}}>
-      <line x1="9" y1={h} x2={sx} y2={h*0.14} stroke={`${color}88`} strokeWidth="1.8" strokeLinecap="round"/>
-      {[0.2, 0.32, 0.44, 0.58, 0.72].map((y, i) => (
-        <g key={i}>
-          <path d={`M${sx},${h*y} Q${sx-4},${h*y-6} ${sx-6},${h*y-9}`} stroke={`${color}99`} strokeWidth="1.2" fill="none" opacity="0.7" strokeLinecap="round"/>
-          <path d={`M${sx},${h*y} Q${sx+4},${h*y-6} ${sx+6},${h*y-9}`} stroke={`${color}99`} strokeWidth="1.2" fill="none" opacity="0.7" strokeLinecap="round"/>
-        </g>
-      ))}
-      {[0.12, 0.18, 0.24].map((y, i) => (
-        <circle key={i} cx={sx+(i-1)*4} cy={h*y} r="1.2" fill={color} opacity="0.62"/>
-      ))}
-    </svg>
-  )
-
-  return (
-    <svg width="22" height={h} viewBox={`0 0 22 ${h}`} fill="none" style={{overflow:'visible',flexShrink:0}}>
-      <line x1="11" y1={h} x2={sx} y2={h*0.5} stroke={`${color}88`} strokeWidth="1.8" strokeLinecap="round"/>
-      <ellipse cx={sx} cy={h*0.32} rx={8} ry={h*0.32} fill={color} opacity="0.68"/>
-      <ellipse cx={sx-5} cy={h*0.5} rx="5.5" ry={h*0.2} fill={color} opacity="0.5"/>
-      <ellipse cx={sx+5} cy={h*0.5} rx="5.5" ry={h*0.2} fill={color} opacity="0.5"/>
-    </svg>
-  )
-}
+import {UvodZahrady, CISLA_TRUHLIKU} from './UvodZahrady'
 
 // ─── SVG property pictograms (28px) ───────────────────────────────────────────
 
@@ -341,191 +128,6 @@ function PropPics({herb}) {
       <IconFrost text={herb.mrazuvzdornost}/>
       <IconBee active={herb.opylovaci}/>
       <IconLifespan text={herb.zivotnost}/>
-    </div>
-  )
-}
-
-// ─── Planter box (redesigned) ──────────────────────────────────────────────────
-
-const HERB_X = [7, 17, 27, 38, 50, 62, 73, 83, 92]
-const HERB_H = [44, 58, 40, 64, 50, 38, 60, 46, 54]
-// Grid order (l-r, t-b): top-left=0, top-mid=1, top-right=2, bot-left=3, bot-mid=4, bot-right=5
-// User wants: bot-left=1, top-left=2, bot-mid=3, top-mid=4, bot-right=5, top-right=6
-const DISPLAY_NUMBERS = [2, 4, 6, 1, 3, 5]
-
-function PlanterBox({truhlík, index, onClick, className, T}) {
-  const [hovered, setHovered] = useState(false)
-  const herbs = truhlík.bylinky.slice(0, 9)
-
-  return (
-    <button
-      onClick={onClick}
-      onMouseEnter={() => setHovered(true)}
-      onMouseLeave={() => setHovered(false)}
-      className={className}
-      style={{
-        width:'100%', border:'none', padding:0, background:'none',
-        cursor:'pointer', display:'flex', flexDirection:'column',
-        transform: hovered ? 'translateY(-8px) scale(1.015)' : 'none',
-        transition: 'transform 0.4s cubic-bezier(0.16,1,0.3,1)',
-      }}
-    >
-      <div style={{
-        borderRadius:20, overflow:'hidden',
-        boxShadow: hovered
-          ? `0 28px 64px rgba(0,0,0,0.52), 0 0 0 2px ${truhlík.barvaHex}60`
-          : '0 8px 28px rgba(0,0,0,0.36)',
-        transition: 'box-shadow 0.4s',
-      }}>
-        {/* Soil zone */}
-        <div style={{
-          height:'clamp(100px,11vw,150px)',
-          background:'linear-gradient(to bottom, #07120504 0%, #0b1908 25%, #0f2010 75%, #162a0f 100%)',
-          position:'relative', overflow:'hidden',
-        }}>
-          {/* Sky tint */}
-          <div style={{
-            position:'absolute',top:0,left:0,right:0,height:'45%',
-            background:`linear-gradient(to bottom, ${truhlík.barvaHex}0e, transparent)`,
-            pointerEvents:'none',
-          }}/>
-          {/* Ground strip */}
-          <div style={{
-            position:'absolute',bottom:0,left:0,right:0,height:18,
-            background:'linear-gradient(to right, #3e2008, #5a300e, #3e2008)',
-            borderTop:'1px solid rgba(255,255,255,0.04)',
-          }}/>
-          {/* Soil pebbles */}
-          <div style={{position:'absolute',bottom:6,left:0,right:0,display:'flex',justifyContent:'space-evenly',opacity:0.3,pointerEvents:'none',padding:'0 6px'}}>
-            {Array.from({length:20},(_,i)=>(
-              <div key={i} style={{width:i%3===0?3:2,height:i%3===0?3:2,borderRadius:'50%',background:'#8a5c28'}}/>
-            ))}
-          </div>
-          {/* Color glow from below */}
-          <div style={{
-            position:'absolute',bottom:0,left:0,right:0,height:'65%',
-            background:`radial-gradient(ellipse at 50% 100%, ${truhlík.barvaHex}2a, transparent 68%)`,
-            pointerEvents:'none',
-          }}/>
-          {/* Scattered herbs */}
-          {herbs.map((herb, i) => (
-            <div key={i} style={{
-              position:'absolute',
-              bottom:16,
-              left:`${HERB_X[i] ?? 50}%`,
-              transform:'translateX(-50%)',
-              zIndex:1,
-            }}>
-              <HerbShape type={herbShape(herb.latinsky)} color={truhlík.barvaHex} h={HERB_H[i] ?? 44} seed={i}/>
-            </div>
-          ))}
-        </div>
-
-        {/* Wood panel */}
-        <div style={{
-          background:'linear-gradient(160deg, #c08040 0%, #9a6330 45%, #7a4e24 100%)',
-          padding:'clamp(12px,1.5vw,18px) clamp(16px,2vw,24px)',
-          borderTop:'3px solid #4e2e0e',
-          display:'flex', alignItems:'center', gap:16,
-        }}>
-          <div style={{
-            fontSize:'clamp(28px,3.2vw,48px)', fontWeight:800, lineHeight:1,
-            color:truhlík.barvaHex, flexShrink:0, fontFamily:'monospace',
-            filter:'brightness(1.4)',
-            textShadow:`0 2px 14px ${truhlík.barvaHex}55`,
-            transition:'transform 0.3s',
-            transform: hovered ? 'scale(1.06)' : 'scale(1)',
-          }}>
-            {String(DISPLAY_NUMBERS[index] ?? index+1).padStart(2,'0')}
-          </div>
-          <div style={{flex:1, minWidth:0}}>
-            <div style={{
-              fontSize:'clamp(13px,1.1vw,17px)', fontWeight:800, color:'rgba(255,255,255,0.95)',
-              lineHeight:1.25, letterSpacing:'-0.01em',
-              whiteSpace:'nowrap', overflow:'hidden', textOverflow:'ellipsis',
-            }}>
-              {truhlík.nazev}
-            </div>
-            <div style={{fontSize:11,color:'rgba(255,255,255,0.4)',marginTop:4,fontWeight:600,letterSpacing:'0.04em'}}>
-              {T.herbs(truhlík.bylinky.length)}
-            </div>
-          </div>
-          <div style={{
-            width:32, height:32, borderRadius:'50%', flexShrink:0,
-            background:`${truhlík.barvaHex}22`, border:`1.5px solid ${truhlík.barvaHex}50`,
-            display:'flex', alignItems:'center', justifyContent:'center',
-            color:truhlík.barvaHex, fontSize:20, fontWeight:700,
-            filter:'brightness(1.4)',
-            transition:'transform 0.3s',
-            transform: hovered ? 'translateX(4px)' : 'none',
-          }}>›</div>
-        </div>
-      </div>
-      {/* Legs */}
-      <div style={{display:'flex',justifyContent:'space-between',padding:'0 18%'}}>
-        <div style={{width:10,height:12,background:'#4e2e0e',borderRadius:'0 0 4px 4px'}}/>
-        <div style={{width:10,height:12,background:'#4e2e0e',borderRadius:'0 0 4px 4px'}}/>
-      </div>
-    </button>
-  )
-}
-
-// ─── Herb card ─────────────────────────────────────────────────────────────────
-
-function HerbCard({herb, accentColor, index, onClick}) {
-  const [hovered, setHovered] = useState(false)
-  return (
-    <button onClick={onClick} onMouseEnter={() => setHovered(true)} onMouseLeave={() => setHovered(false)} style={{
-      width:'100%', textAlign:'left',
-      background: hovered ? C.cream : C.creamDark,
-      border:`1.5px solid ${hovered ? accentColor+'60' : C.ink+'12'}`,
-      borderRadius:16, padding:'clamp(16px,1.5vw,22px)',
-      cursor:'pointer', transition:'all 0.3s cubic-bezier(0.16,1,0.3,1)',
-      transform: hovered ? 'translateY(-3px)' : 'none',
-      boxShadow: hovered ? `0 12px 32px ${accentColor}20` : 'none',
-      animation:`herbFlyIn 0.5s cubic-bezier(0.16,1,0.3,1) ${index*40}ms both`,
-    }}>
-      <div style={{width:24,height:3,borderRadius:2,background:accentColor,marginBottom:12,opacity:0.65}}/>
-      <div style={{fontSize:'clamp(14px,1.1vw,17px)',fontWeight:800,color:C.dark,marginBottom:3,lineHeight:1.25}}>
-        {herb.nazev}
-      </div>
-      <div style={{fontSize:11,color:C.ink,opacity:0.42,fontStyle:'italic',marginBottom:12,lineHeight:1.3,
-        whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis'}}>
-        {herb.latinsky.split('/')[0].trim()}
-      </div>
-      <PropPics herb={herb}/>
-    </button>
-  )
-}
-
-// ─── Planter detail view ───────────────────────────────────────────────────────
-
-function PlanterView({truhlík, onHerbClick, onBack, T}) {
-  return (
-    <div style={{maxWidth:1400,margin:'0 auto',padding:'clamp(32px,4vw,56px) clamp(24px,5vw,80px)'}}>
-      <div style={{display:'flex',alignItems:'center',gap:20,marginBottom:'clamp(32px,4vw,52px)',flexWrap:'wrap'}}>
-        <button onClick={onBack} className="back-btn" style={{
-          display:'flex',alignItems:'center',gap:8,
-          background:'rgba(255,255,255,0.07)',border:'1.5px solid rgba(255,255,255,0.14)',
-          borderRadius:100,padding:'10px 22px',color:C.cream,
-          fontSize:13,fontWeight:700,cursor:'pointer',letterSpacing:'0.08em',textTransform:'uppercase',
-          transition:'background 0.2s',flexShrink:0,
-        }}>{T.backToPlanters}</button>
-        <div style={{display:'flex',alignItems:'center',gap:12,flexWrap:'wrap'}}>
-          <div style={{width:10,height:10,borderRadius:'50%',background:truhlík.barvaHex,boxShadow:`0 0 14px ${truhlík.barvaHex}`,flexShrink:0}}/>
-          <h2 style={{fontSize:'clamp(22px,2.5vw,42px)',fontWeight:800,color:C.cream,margin:0,letterSpacing:'-0.025em',lineHeight:1.05}}>
-            {truhlík.nazev}
-            <span style={{fontWeight:300,fontStyle:'italic',color:truhlík.barvaHex,marginLeft:12,fontSize:'clamp(16px,1.8vw,28px)'}}>
-              — {T.herbs(truhlík.bylinky.length)}
-            </span>
-          </h2>
-        </div>
-      </div>
-      <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fill, minmax(clamp(160px,18vw,230px),1fr))',gap:'clamp(10px,1.2vw,16px)'}}>
-        {truhlík.bylinky.map((herb, i) => (
-          <HerbCard key={i} herb={herb} accentColor={truhlík.barvaHex} index={i} onClick={() => onHerbClick(herb)}/>
-        ))}
-      </div>
     </div>
   )
 }
@@ -735,11 +337,11 @@ export function BylinkoveZahradyClient({akce = []}) {
     successTitle: 'Thanks, we\'ll be in touch!', successDesc: 'We received your message.',
     heroLabel: 'Local project — Prague 6, Hanspaulka',
     heroH1a: 'Community', heroH1b: 'herb garden.',
-    heroStat1: 'planters', heroStat2: 'herb species',
-    heroDesc: 'Six herb planters full of scents, flavours and stories — freely accessible to anyone passing by.',
-    heroExploreCta: 'Explore the garden ↓', heroFindUs: '📍 Find us',
-    gardenLabel: '001 — Planters',
-    howToLabel: '002 — How to use the garden',
+    heroDesc: 'Six planters and more than 50 kinds of herbs, open to everyone who passes by. Pick a planter and see what grows in it.',
+    heroRecipesCta: 'Recipes from the herbs ↓', heroFindUs: 'Find us',
+    withRecipes: (n) => `${n} with recipes`,
+    recipesCount: (n) => `${n} recipe${n === 1 ? '' : 's'}`,
+    howToLabel: '001 — How to use the garden',
     howToH2a: 'Come, smell', howToH2b: 'the herbs.',
     howToDesc: 'The garden is open every day. The herbs are here for everyone — the curious, the cook, or those who just want a moment to pause.',
     howToCards: [
@@ -749,12 +351,12 @@ export function BylinkoveZahradyClient({akce = []}) {
       {icon:'🙏', title:'Be considerate',   text:'Leave some for others — take only as much as you will actually use.'},
       {icon:'💧', title:'Water helps',      text:'If you see a dry planter, a glass of water will do it good.'},
     ],
-    mapLabel: '004 — Find us',
+    mapLabel: '003 — Find us',
     mapH2a: 'The park behind', mapH2b: 'Tesco.',
     mapAddrLabel: 'Address',
     mapAddr1: 'The park behind Tesco, Hanspaulka', mapAddr2: 'Prague 6 — Dejvice',
     mapGpsLabel: 'GPS coordinates',
-    whyLabel: '005 — Why we created the garden',
+    whyLabel: '004 — Why we created the garden',
     whyH2a: 'A small space', whyH2b: 'with great meaning.',
     whyP1: 'We created the herb garden to give Hanspaulka a little place where people can stop, smell the herbs, learn something new, and maybe take a few leaves home.',
     whyP2: 'It\'s not only about growing plants. We want to support neighbourhood life, show that even a small public space can have meaning, and bring people closer to herbs they know from the kitchen but rarely see growing in front of them.',
@@ -763,7 +365,7 @@ export function BylinkoveZahradyClient({akce = []}) {
       {barva:C.teal,   nadpis:'Neighbourhood ties', text:'The project aims to strengthen local connections, bring different generations together, and test interest in a larger community garden.'},
       {barva:C.orange, nadpis:'Herb education',     text:'We want to show how various herbs look, how they grow, and how they can be incorporated into everyday cooking.'},
     ],
-    supportLabel: '006 — Support the garden',
+    supportLabel: '005 — Support the garden',
     supportH2a: 'Help us keep', supportH2b: 'the garden growing.',
     supportP1: 'If the herb garden makes you happy, you can support it with any voluntary amount by QR payment or bank transfer.',
     supportP2: 'The contribution is fully voluntary. It is not required for using the garden, but we will be very grateful for it. It helps us keep the garden cared for, replenished and ready for everyone who stops by.',
@@ -773,17 +375,17 @@ export function BylinkoveZahradyClient({akce = []}) {
     supportQrLabel: 'QR payment',
     supportAccountLabel: 'Bank account',
     supportAccountNumber: '2002976495 / 2010',
-    involvedLabel: '007 — Get involved',
+    involvedLabel: '006 — Get involved',
     involvedH2a: 'Want to', involvedH2b: 'help?',
     involvedPoints: [
       'Write to us if you\'d like to help with the garden',
       'Send us a recipe using a herb from our garden',
       'Let us know what you\'d like to see in the garden next',
     ],
-    eventsLabel: '008 — Project events',
+    eventsLabel: '007 — Project events',
     eventsPast: 'Past', eventsUpcoming: 'Upcoming',
     eventsCount: (n) => `${n} event${n === 1 ? '' : 's'}`,
-    behindLabel: '009 — Behind the scenes',
+    behindLabel: '008 — Behind the scenes',
     behindH2a: 'How we', behindH2b: 'built it.',
     constructionLabel: 'Construction and materials',
     constructionCards: [
@@ -823,11 +425,11 @@ export function BylinkoveZahradyClient({akce = []}) {
     successTitle: 'Díky, ozveme se!', successDesc: 'Vaši zprávu jsme obdrželi.',
     heroLabel: 'Lokální projekt — Praha 6, Hanspaulka',
     heroH1a: 'Sousedská', heroH1b: 'bylinková zahrádka.',
-    heroStat1: 'truhlíků', heroStat2: 'druhů bylin',
-    heroDesc: 'Šest bylinkových truhlíků plných vůní, chutí a příběhů — volně přístupných každému, kdo jde kolem.',
-    heroExploreCta: 'Prozkoumat zahrádku ↓', heroFindUs: '📍 Kde nás najdete',
-    gardenLabel: '001 — Záhon',
-    howToLabel: '002 — Jak zahradu používat',
+    heroDesc: 'Šest truhlíků a přes 50 druhů bylin, volně přístupných každému, kdo jde kolem. Vyberte truhlík a podívejte se, co v něm roste.',
+    heroRecipesCta: 'Recepty z bylinek ↓', heroFindUs: 'Kde nás najdete',
+    withRecipes: (n) => `${n} s recepty`,
+    recipesCount: (n) => `${n} ${n === 1 ? 'recept' : n < 5 ? 'recepty' : 'receptů'}`,
+    howToLabel: '001 — Jak zahradu používat',
     howToH2a: 'Přijďte,', howToH2b: 'přivoňte.',
     howToDesc: 'Zahrádka je volně přístupná každý den. Bylinky jsou tady pro všechny — pro zvědavce, kuchaře i ty, kteří si chtějí jen odpočinout.',
     howToCards: [
@@ -837,12 +439,12 @@ export function BylinkoveZahradyClient({akce = []}) {
       {icon:'🙏', title:'Buďte ohleduplní',       text:'Nechte i pro ostatní — berte jen tolik, kolik opravdu využijete.'},
       {icon:'💧', title:'Zálivka pomůže',         text:'Pokud vidíte suchý truhlík, pomůže mu sklenka vody.'},
     ],
-    mapLabel: '004 — Kde nás najdete',
+    mapLabel: '003 — Kde nás najdete',
     mapH2a: 'Parčík za', mapH2b: 'Tescem.',
     mapAddrLabel: 'Adresa',
     mapAddr1: 'Parčík za Tescem na Hanspaulce', mapAddr2: 'Praha 6 — Dejvice',
     mapGpsLabel: 'GPS souřadnice',
-    whyLabel: '005 — Proč jsme zahrádku vytvořili',
+    whyLabel: '004 — Proč jsme zahrádku vytvořili',
     whyH2a: 'Malé místo', whyH2b: 's velkým smyslem.',
     whyP1: 'Bylinkové zahrady jsme vytvořili proto, aby na Hanspaulce vzniklo malé místo, kde se lidé mohou zastavit, přivonět si k bylinkám, něco se dozvědět a třeba si i pár lístků odnést domů.',
     whyP2: 'Nejde jen o pěstování. Chceme podpořit sousedský život, ukázat, že i malý veřejný prostor může mít smysl, a přiblížit lidem bylinky, které z kuchyně dobře znají, ale málokdy je vidí růst přímo před sebou.',
@@ -851,7 +453,7 @@ export function BylinkoveZahradyClient({akce = []}) {
       {barva:C.teal,   nadpis:'Sousedské vztahy',   text:'Projekt má posílit sousedské vazby, propojit různé generace a ověřit zájem o větší komunitní zahradu.'},
       {barva:C.orange, nadpis:'Edukace o bylinkách', text:'Chceme ukázat, jak různé bylinky vypadají, jak rostou a jak je lze zapojit do každodenní kuchyně.'},
     ],
-    supportLabel: '006 — Podpořte zahrádku',
+    supportLabel: '005 — Podpořte zahrádku',
     supportH2a: 'Pomozte nám', supportH2b: 'zahrádku udržovat.',
     supportP1: 'Pokud vám bylinková zahrádka dělá radost, můžete ji podpořit libovolnou částkou přes QR kód nebo převodem na účet.',
     supportP2: 'Příspěvek je úplně dobrovolný. Pro používání zahrádky není potřeba, ale budeme za něj moc rádi. Pomůže nám udržovat zahrádku opečovanou, doplněnou a připravenou pro každého, kdo se u ní zastaví.',
@@ -861,17 +463,17 @@ export function BylinkoveZahradyClient({akce = []}) {
     supportQrLabel: 'QR platba',
     supportAccountLabel: 'Číslo účtu',
     supportAccountNumber: '2002976495 / 2010',
-    involvedLabel: '007 — Zapojte se',
+    involvedLabel: '006 — Zapojte se',
     involvedH2a: 'Chcete', involvedH2b: 'pomoct?',
     involvedPoints: [
       'Napište nám, pokud chcete se zahrádkou pomoct',
       'Pošlete nám recept s bylinkou z naší zahrádky',
       'Dejte nám vědět, co byste v zahradě chtěli příště',
     ],
-    eventsLabel: '008 — Akce v rámci projektu',
+    eventsLabel: '007 — Akce v rámci projektu',
     eventsPast: 'Proběhlo', eventsUpcoming: 'Nadcházející',
     eventsCount: (n) => `${n} ${n === 1 ? 'akce' : n < 5 ? 'akce' : 'akcí'}`,
-    behindLabel: '009 — Zákulisí zahrádky',
+    behindLabel: '008 — Zákulisí zahrádky',
     behindH2a: 'Jak jsme ji', behindH2b: 'postavili.',
     constructionLabel: 'Konstrukce a materiály',
     constructionCards: [
@@ -894,8 +496,7 @@ export function BylinkoveZahradyClient({akce = []}) {
     months: ['LED','ÚNO','BŘE','DUB','KVĚ','ČVN','ČVC','SRP','ZÁŘ','ŘÍJ','LIS','PRO'],
   }
 
-  const [view, setView] = useState('overview')
-  const [selectedIdx, setSelectedIdx] = useState(null)
+  const [selectedIdx, setSelectedIdx] = useState(CISLA_TRUHLIKU.indexOf(1))
   const [activeHerb, setActiveHerb] = useState(null)
   const [kucharkaVyber, setKucharkaVyber] = useState(null)
 
@@ -903,11 +504,10 @@ export function BylinkoveZahradyClient({akce = []}) {
     const onKey = (e) => {
       if (e.key !== 'Escape') return
       if (activeHerb) setActiveHerb(null)
-      else if (view === 'planter') { setView('overview'); setSelectedIdx(null) }
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [activeHerb, view])
+  }, [activeHerb])
 
   useEffect(() => {
     document.body.style.overflow = activeHerb ? 'hidden' : ''
@@ -916,23 +516,11 @@ export function BylinkoveZahradyClient({akce = []}) {
 
   const selectedTruhlík = selectedIdx !== null ? TRUHLIKY[selectedIdx] : null
 
-  const handlePlanterClick = (idx) => {
-    setSelectedIdx(idx)
-    setView('planter')
-    setActiveHerb(null)
-  }
-
   const handleRecipes = () => {
     const i = selectedTruhlík ? selectedTruhlík.bylinky.findIndex((b) => b.nazev === activeHerb.nazev) : -1
     if (i >= 0) setKucharkaVyber({p: selectedIdx, i})
     setActiveHerb(null)
     requestAnimationFrame(() => document.getElementById('kucharka')?.scrollIntoView({behavior: 'smooth'}))
-  }
-
-  const handleBack = () => {
-    setView('overview')
-    setSelectedIdx(null)
-    setActiveHerb(null)
   }
 
   const formatDate = (dateStr) => {
@@ -949,69 +537,13 @@ export function BylinkoveZahradyClient({akce = []}) {
           from { opacity: 0; transform: translateY(28px); }
           to   { opacity: 1; transform: translateY(0); }
         }
-        .back-btn:hover { background: rgba(255,255,255,0.12) !important; }
         input:focus, textarea:focus { border-color: rgba(255,255,255,0.35) !important; }
       `}</style>
 
       <main>
 
-        {/* ── Hero ─────────────────────────────────────────────────────── */}
-        <section style={{padding:'clamp(120px,14vw,200px) clamp(24px,5vw,80px) clamp(80px,10vw,120px)',background:C.cream}}>
-          <div style={{maxWidth:1400,margin:'0 auto'}}>
-            <div style={{fontSize:'clamp(11px,0.85vw,14px)',letterSpacing:'0.2em',textTransform:'uppercase',fontWeight:700,marginBottom:32,color:C.teal}}>
-              <span style={{color:C.orange}}>❋</span> {T.heroLabel}
-            </div>
-            <h1 style={{fontSize:'clamp(44px,6.5vw,112px)',fontWeight:800,lineHeight:0.9,letterSpacing:'-0.03em',margin:'0 0 clamp(20px,2.5vw,32px)',color:C.dark}}>
-              {T.heroH1a}<br/>
-              <span style={{fontWeight:300,fontStyle:'italic',color:C.green}}>{T.heroH1b}</span>
-            </h1>
-
-            {/* Stats */}
-            <div style={{display:'flex',gap:'clamp(20px,3vw,48px)',alignItems:'flex-end',marginBottom:'clamp(24px,3vw,40px)',flexWrap:'wrap'}}>
-              <div>
-                <div style={{fontSize:'clamp(44px,5.5vw,76px)',fontWeight:800,lineHeight:0.9,color:C.orange}}>6</div>
-                <div style={{fontSize:'clamp(11px,0.85vw,14px)',fontWeight:700,textTransform:'uppercase',letterSpacing:'0.15em',color:`${C.ink}55`,marginTop:8}}>{T.heroStat1}</div>
-              </div>
-              <div style={{width:1,height:52,background:`${C.ink}18`,marginBottom:4,flexShrink:0}}/>
-              <div>
-                <div style={{fontSize:'clamp(44px,5.5vw,76px)',fontWeight:800,lineHeight:0.9,color:C.green}}>50+</div>
-                <div style={{fontSize:'clamp(11px,0.85vw,14px)',fontWeight:700,textTransform:'uppercase',letterSpacing:'0.15em',color:`${C.ink}55`,marginTop:8}}>{T.heroStat2}</div>
-              </div>
-            </div>
-
-            <p style={{fontSize:'clamp(16px,1.2vw,21px)',lineHeight:1.65,color:C.ink,maxWidth:540,opacity:0.75,margin:'0 0 clamp(24px,3vw,40px)'}}>
-              {T.heroDesc}
-            </p>
-            <div style={{display:'flex',gap:12,flexWrap:'wrap'}}>
-              <a href="#zahon" style={{display:'inline-flex',alignItems:'center',gap:8,padding:'14px 28px',borderRadius:100,background:C.dark,color:C.cream,fontSize:14,fontWeight:800,textDecoration:'none',letterSpacing:'0.06em',textTransform:'uppercase'}}>
-                {T.heroExploreCta}
-              </a>
-              <a href="#mapa" style={{display:'inline-flex',alignItems:'center',gap:8,padding:'14px 28px',borderRadius:100,border:`1.5px solid ${C.ink}25`,color:C.ink,fontSize:14,fontWeight:700,textDecoration:'none',letterSpacing:'0.04em',opacity:0.75}}>
-                {T.heroFindUs}
-              </a>
-            </div>
-          </div>
-        </section>
-
-        {/* ── Planters garden ──────────────────────────────────────────── */}
-        <section id="zahon" style={{background:C.dark,padding: view==='overview' ? 'clamp(60px,8vw,100px) clamp(24px,5vw,80px) 0' : '0',minHeight:'65vh',transition:'padding 0.4s'}}>
-          {view === 'overview' && (
-            <div style={{maxWidth:1400,margin:'0 auto'}}>
-              <div style={{fontSize:'clamp(11px,0.85vw,14px)',letterSpacing:'0.2em',textTransform:'uppercase',fontWeight:700,marginBottom:'clamp(36px,5vw,64px)',color:C.teal}}>
-                <span style={{color:C.orange}}>❋</span> {T.gardenLabel}
-              </div>
-              <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fill, minmax(min(clamp(180px,28vw,380px),100%),1fr))',gap:'clamp(16px,2vw,32px)'}}>
-                {TRUHLIKY.map((t, i) => (
-                  <PlanterBox key={t.id} truhlík={t} index={i} onClick={() => handlePlanterClick(i)} className={`planter-o-${DISPLAY_NUMBERS[i]}`} T={T}/>
-                ))}
-              </div>
-            </div>
-          )}
-          {view === 'planter' && selectedTruhlík && (
-            <PlanterView truhlík={selectedTruhlík} onHerbClick={setActiveHerb} onBack={handleBack} T={T}/>
-          )}
-          <div style={{height:28,background:'linear-gradient(to bottom, transparent, rgba(0,0,0,0.32))',marginTop: view==='overview' ? 'clamp(40px,5vw,72px)' : 'clamp(24px,3vw,40px)'}}/>
-        </section>
+        {/* ── Úvod + truhlíky ───────────────────────────────────────────── */}
+        <UvodZahrady truhliky={TRUHLIKY} isEN={isEN} T={T} selectedIdx={selectedIdx} onSelect={setSelectedIdx} onHerbClick={setActiveHerb} />
 
         {/* ── How to use ───────────────────────────────────────────────── */}
         <section style={{background:C.creamDark,padding:'clamp(60px,8vw,100px) clamp(24px,5vw,80px)'}}>
