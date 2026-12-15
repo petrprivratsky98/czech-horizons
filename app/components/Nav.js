@@ -7,7 +7,7 @@ import {C} from './Colors'
 import Logo from './Logo'
 import {Link, usePathname, useRouter} from '@/i18n/navigation'
 
-export default function Nav() {
+export default function Nav({lightBackground = false}) {
   const t = useTranslations('nav')
   const locale = useLocale()
   const pathname = usePathname()
@@ -17,6 +17,7 @@ export default function Nav() {
   const [menuOpen, setMenuOpen] = useState(false)
   const [projectsHover, setProjectsHover] = useState(false)
   const [projectsOpen, setProjectsOpen] = useState(false)
+  const useDarkText = (scrolled || lightBackground) && !menuOpen
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 40)
@@ -30,10 +31,11 @@ export default function Nav() {
   }, [menuOpen])
 
   const NAV_LINKS = [
-    {href: '/#eventy',                   label: t('events')},
-    {href: '/lokalni/bylinkova-zahrada', label: t('garden'), isLink: true},
-    {href: '/#programy',                 label: t('programs')},
-    {href: '/#o-nas',                    label: t('about')},
+    {href: '/#eventy',                       label: t('events')},
+    {href: '/lokalni/bylinkova-zahrada',     label: t('garden'), isLink: true},
+    {href: '/lokalni/prahabezodpadku',        label: '#PBOdpadu', isLink: true},
+    {href: '/#programy',                     label: t('programs')},
+    {href: '/#o-nas',                        label: t('about')},
   ]
 
   const PROJECT_LINKS = [
@@ -54,10 +56,10 @@ export default function Nav() {
     fontWeight: 600,
     letterSpacing: '0.1em',
     textTransform: 'uppercase',
-    color: scrolled ? C.ink : C.cream,
+    color: useDarkText ? C.ink : C.cream,
     textDecoration: 'none',
     cursor: 'pointer',
-    textShadow: scrolled ? 'none' : '0 1px 6px rgba(0,0,0,0.4)',
+    textShadow: useDarkText ? 'none' : '0 1px 6px rgba(0,0,0,0.4)',
     transition: 'color 0.3s',
   }
 
@@ -66,13 +68,13 @@ export default function Nav() {
 
   return (
     <>
-      <nav style={{
+      <nav data-nav-theme={lightBackground ? 'light' : 'overlay'} style={{
         position: 'fixed', top: 0, left: 0, right: 0, zIndex: 500,
         padding: '20px clamp(24px, 5vw, 80px)',
         display: 'flex', justifyContent: 'space-between', alignItems: 'center',
-        backdropFilter: scrolled || menuOpen ? 'blur(14px)' : 'none',
-        background: scrolled ? `${C.cream}ee` : menuOpen ? `${C.dark}ee` : 'transparent',
-        borderBottom: scrolled ? `1px solid ${C.dark}15` : '1px solid transparent',
+        backdropFilter: useDarkText || menuOpen ? 'blur(14px)' : 'none',
+        background: menuOpen ? `${C.dark}ee` : useDarkText ? `${C.cream}ee` : 'transparent',
+        borderBottom: useDarkText ? `1px solid ${C.dark}15` : '1px solid transparent',
         transition: 'all 0.3s',
       }}>
         <Link href="/" onClick={() => setMenuOpen(false)} style={{
@@ -85,8 +87,8 @@ export default function Nav() {
               fontSize: 'clamp(22px, 1.8vw, 32px)',
               fontWeight: 800,
               letterSpacing: '-0.02em',
-              color: scrolled ? C.ink : C.cream,
-              textShadow: scrolled ? 'none' : '0 2px 12px rgba(0,0,0,0.4)',
+              color: useDarkText ? C.ink : C.cream,
+              textShadow: useDarkText ? 'none' : '0 2px 12px rgba(0,0,0,0.4)',
               transition: 'color 0.3s',
             }}>Czech Horizons</span>
             <span style={{
@@ -94,10 +96,10 @@ export default function Nav() {
               fontWeight: 600,
               letterSpacing: '0.16em',
               textTransform: 'uppercase',
-              color: scrolled ? C.ink : C.cream,
+              color: useDarkText ? C.ink : C.cream,
               opacity: 0.85,
               marginTop: 4,
-              textShadow: scrolled ? 'none' : '0 1px 6px rgba(0,0,0,0.4)',
+              textShadow: useDarkText ? 'none' : '0 1px 6px rgba(0,0,0,0.4)',
               transition: 'color 0.3s',
             }}>
               {t('tagline')}
@@ -164,9 +166,9 @@ export default function Nav() {
             style={{
               fontSize: 22,
               lineHeight: 1,
-              color: scrolled ? C.ink : C.cream,
+              color: useDarkText ? C.ink : C.cream,
               background: 'transparent',
-              border: `1.5px solid ${scrolled ? C.ink : C.cream}`,
+              border: `1.5px solid ${useDarkText ? C.ink : C.cream}`,
               padding: '6px 10px',
               borderRadius: 100,
               cursor: 'pointer',
@@ -185,7 +187,7 @@ export default function Nav() {
             color: C.cream,
             textDecoration: 'none',
             cursor: 'pointer',
-            boxShadow: scrolled ? 'none' : '0 4px 20px rgba(0,0,0,0.2)',
+            boxShadow: useDarkText ? 'none' : '0 4px 20px rgba(0,0,0,0.2)',
             transition: 'all 0.3s',
           }}>{t('contact')} ↗</Link>
         </div>
@@ -198,12 +200,12 @@ export default function Nav() {
           style={{zIndex: 501}}
         >
           <svg width="28" height="20" viewBox="0 0 28 20" fill="none">
-            <rect y="0"  width="28" height="2.5" rx="1.25" fill={menuOpen ? C.cream : (scrolled ? C.ink : C.cream)}
+            <rect y="0"  width="28" height="2.5" rx="1.25" fill={menuOpen ? C.cream : (useDarkText ? C.ink : C.cream)}
               style={{transition:'all 0.3s', transformOrigin:'14px 1.25px',
                 transform: menuOpen ? 'rotate(45deg) translate(0,8px)' : 'none'}}/>
-            <rect y="8.75" width="28" height="2.5" rx="1.25" fill={menuOpen ? C.cream : (scrolled ? C.ink : C.cream)}
+            <rect y="8.75" width="28" height="2.5" rx="1.25" fill={menuOpen ? C.cream : (useDarkText ? C.ink : C.cream)}
               style={{transition:'all 0.3s', opacity: menuOpen ? 0 : 1}}/>
-            <rect y="17.5" width="28" height="2.5" rx="1.25" fill={menuOpen ? C.cream : (scrolled ? C.ink : C.cream)}
+            <rect y="17.5" width="28" height="2.5" rx="1.25" fill={menuOpen ? C.cream : (useDarkText ? C.ink : C.cream)}
               style={{transition:'all 0.3s', transformOrigin:'14px 18.75px',
                 transform: menuOpen ? 'rotate(-45deg) translate(0,-8px)' : 'none'}}/>
           </svg>
