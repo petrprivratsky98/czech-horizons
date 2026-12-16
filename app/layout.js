@@ -18,8 +18,8 @@ export const metadata = {
   description: 'Spolek propojující zdraví, životní prostředí a připravenost na krizi skrze Erasmus+, dobrovolnické programy a lokální akce v Praze.',
   keywords: ['Erasmus+', 'výměna mládeže', 'tréninkový kurz', 'dobrovolnictví', 'DiscoverEU', 'ESC', 'zdraví', 'životní prostředí', 'Praha', 'spolek', 'připravenost na krizi'],
   icons: {
-    icon: '/logobarva.png',
-    shortcut: '/logobarva.png',
+    icon: [{url: '/favicon-logo.png', type: 'image/png', sizes: '512x512'}],
+    shortcut: '/favicon.ico',
     apple: '/logobarva.png',
   },
   authors: [{name: 'Czech Horizons'}],

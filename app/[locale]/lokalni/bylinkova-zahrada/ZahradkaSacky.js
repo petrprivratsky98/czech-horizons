@@ -2,16 +2,29 @@
 
 // Bylinková zahrádka, verze Sáčky. Celá stránka (bez hlavičky a patičky webu) v jednom souboru.
 
-import { useEffect, useRef, useState } from 'react';
+import { createContext, useContext, useEffect, useRef, useState } from 'react';
 import Image from 'next/image';
+import { POCET_RECEPTU, sadaBylinky } from './recepty-zahradka';
+import { TEXTY } from './texty-zahradka';
+import { qrSvg } from './cedulky/qr';
 
-export function ZahradkaSacky({ akce = [] }) {
+export function ZahradkaSacky({ akce = [], en = false }) {
   return (
-    <>
+    <Jazyk.Provider value={en ? TEXTY.en : TEXTY.cs}>
       <style dangerouslySetInnerHTML={{ __html: STYLY }} />
       <Zahradka akce={akce} />
-    </>
+    </Jazyk.Provider>
   );
+}
+
+// Texty v aktuálním jazyce (cs/en), viz texty-zahradka.js.
+const Jazyk = createContext(TEXTY.cs);
+const useT = () => useContext(Jazyk);
+const jmenoBylinky = (T, b) => T.bylinky[b.id] || b.nazev;
+
+// Měření v Google Analytics (jen když je gtag načtený). Data jdou do závěrečné zprávy projektu.
+function zmer(udalost, parametry) {
+  if (typeof window !== 'undefined' && typeof window.gtag === 'function') window.gtag('event', udalost, parametry);
 }
 
 // ===== Stránka a její texty =====
@@ -19,25 +32,10 @@ export function ZahradkaSacky({ akce = [] }) {
 // QR platba: pro libovolnou částku přepište tady QR_30_KC na QR_BEZ_CASTKY.
 const dejQr = () => QR_BEZ_CASTKY;
 
-const DUVODY = [
-  {
-    nazev: 'Komunitní pilot',
-    text: 'Zkoušíme, jestli má na Hanspaulce smysl rozvíjet podobné komunitní a zelené aktivity i dál.',
-  },
-  {
-    nazev: 'Sousedské vztahy',
-    text: 'Chceme propojit různé generace a ověřit zájem o větší komunitní zahradu.',
-  },
-  {
-    nazev: 'Edukace o bylinkách',
-    text: 'Ukazujeme, jak bylinky vypadají, jak rostou a jak je použít v každodenní kuchyni.',
-  },
-];
-
-const PRISPEVEK = ['zemina', 'sazenice', 'drobné nářadí', 'věci k zalévání', 'opravy truhlíků'];
 
 // Celá stránka zahrádky bez hlavičky, log a patičky, ty už web má.
 function Zahradka({ akce }) {
+  const T = useT();
   const QR = dejQr();
   return (
     <div className="zh-stranka">
@@ -45,14 +43,14 @@ function Zahradka({ akce }) {
 
       <section className="zh-sirka zh-navod">
         <h2 className="zh-nadpis">
-          Návod <i className="zh-zelena">k použití.</i>
+          {T.navod.nadpis1} <i className="zh-zelena">{T.navod.nadpis2}</i>
         </h2>
         <div className="zh-skladacka">
-          {PRAVIDLA.map((p) => (
+          {PRAVIDLA.map((p, i) => (
             <div key={p.nazev}>
               {p.obrazek}
-              <h3>{p.nazev}</h3>
-              <p>{p.text}</p>
+              <h3>{T.pravidla[i][0]}</h3>
+              <p>{T.pravidla[i][1]}</p>
             </div>
           ))}
         </div>
@@ -63,17 +61,17 @@ function Zahradka({ akce }) {
           <div className="zh-mapa">
             <iframe
               src="https://frame.mapy.cz/zakladni?x=14.371722&y=50.104083&z=17&source=coor&id=14.371722%2C50.104083"
-              title="Mapa: bylinková zahrádka v parčíku za Tescem, Hanspaulka"
+              title={T.kde.mapaTitulek}
               loading="lazy"
             />
           </div>
           <div>
             <h2 className="zh-nadpis">
-              Parčík
+              {T.kde.nadpis1}
               <br />
-              <i>za Tescem.</i>
+              <i>{T.kde.nadpis2}</i>
             </h2>
-            <p className="zh-adresa">Hanspaulka, Praha 6 – Dejvice. Otevřeno každý den, vstup je volný.</p>
+            <p className="zh-adresa">{T.kde.adresa}</p>
             <p className="zh-gps">50°06′14.7″N, 14°22′18.2″E</p>
             <div className="zh-tlacitka">
               <a
@@ -82,7 +80,7 @@ function Zahradka({ akce }) {
                 rel="noreferrer"
                 className="zh-tlacitko"
               >
-                Otevřít v Mapy.cz
+                {T.kde.mapy}
               </a>
               <a
                 href="https://www.google.com/maps?q=50.104083,14.371722"
@@ -99,15 +97,15 @@ function Zahradka({ akce }) {
 
       <section className="zh-sirka zh-proc">
         <h2 className="zh-nadpis">
-          Malé místo
+          {T.proc.nadpis1}
           <br />
-          <i className="zh-zelena">s velkým smyslem.</i>
+          <i className="zh-zelena">{T.proc.nadpis2}</i>
         </h2>
         <div className="zh-duvody">
-          {DUVODY.map((d) => (
-            <div key={d.nazev}>
-              <h3 className="zh-mensiNadpis">{d.nazev}</h3>
-              <p>{d.text}</p>
+          {T.duvody.map(([nazev, text]) => (
+            <div key={nazev}>
+              <h3 className="zh-mensiNadpis">{nazev}</h3>
+              <p>{text}</p>
             </div>
           ))}
         </div>
@@ -116,31 +114,26 @@ function Zahradka({ akce }) {
       <section id="stavba" className="zh-sirka zh-stavba zh-dvaSloupce">
         <div className="zh-stavbaText">
           <h2 className="zh-nadpis">
-            Rozložený <i className="zh-zelena">truhlík.</i>
+            {T.stavba.nadpis1} <i className="zh-zelena">{T.stavba.nadpis2}</i>
           </h2>
-          <p className="zh-stavbaPerex">
-            Postavili jsme je sami a naplnili vrstvu po vrstvě. Bez plastu v půdě a bez umělých hnojiv.
-          </p>
+          <p className="zh-stavbaPerex">{T.stavba.perex}</p>
           <div className="zh-sazenice">
-            <h3>Odkud jsou sazenice</h3>
-            <p>
-              <strong>Zahradnictví Spomyšl</strong>, rodinné zahradnictví s bohatou nabídkou.
-            </p>
-            <p>
-              <strong>Zahradnictví Chládek</strong>, osvědčený dodavatel, ke kterému se vracíme.
-            </p>
-            <p>
-              <strong>Výzkumné skleníky ČZU</strong>, vzácnější druhy z výzkumných sbírek.
-            </p>
+            <h3>{T.stavba.sazenice}</h3>
+            {T.stavba.dodavatele.map(([kdo, co]) => (
+              <p key={kdo}>
+                <strong>{kdo}</strong>
+                {co}
+              </p>
+            ))}
           </div>
         </div>
         <div>
-          {VRSTVY.map((v) => (
+          {VRSTVY.map((v, i) => (
             <div key={v.nazev} className="zh-vrstva">
               {v.obrazek}
               <div>
-                <h3>{v.nazev}</h3>
-                <p>{v.text}</p>
+                <h3>{T.vrstvy[i][0]}</h3>
+                <p>{T.vrstvy[i][1]}</p>
               </div>
             </div>
           ))}
@@ -150,33 +143,33 @@ function Zahradka({ akce }) {
       <section id="pomoc" className="zh-pomoc">
         <div className="zh-sirka">
           <h2 className="zh-nadpis">
-            Pomozte zahrádce <i>růst.</i>
+            {T.pomoc.nadpis1} <i>{T.pomoc.nadpis2}</i>
           </h2>
           <div className="zh-pomocRadek">
             <Formular />
             <div className="zh-uctenkaObal">
               <div className="zh-uctenka">
-                <h3 className="zh-mensiNadpis">Na co přispějete</h3>
+                <h3 className="zh-mensiNadpis">{T.pomoc.naCo}</h3>
                 <ul>
-                  {PRISPEVEK.map((p) => (
+                  {T.pomoc.prispevek.map((p) => (
                     <li key={p}>{p}</li>
                   ))}
                 </ul>
                 <p className="zh-celkem">
-                  <span>Celkem</span>
-                  <span>kolik chcete</span>
+                  <span>{T.pomoc.celkem}</span>
+                  <span>{T.pomoc.kolikChcete}</span>
                 </p>
                 <svg
                   viewBox={`0 0 ${QR.velikost} ${QR.velikost}`}
                   role="img"
-                  aria-label="QR platba na podporu zahrádky"
+                  aria-label={T.pomoc.qr}
                   shapeRendering="crispEdges"
                   className="zh-qr"
                 >
                   <path d={QR.cesta} fill="#0f2420" />
                 </svg>
                 <p className="zh-ucet">
-                  Naskenujte v bankovní aplikaci, nebo pošlete na účet
+                  {T.pomoc.ucet}
                   <strong>2002976495 / 2010</strong>
                 </p>
               </div>
@@ -190,17 +183,14 @@ function Zahradka({ akce }) {
       <section className="zh-eu">
         <div className="zh-sirka">
           <p>
-            Projekt realizuje <strong>Czech Horizons z. s.</strong> za podpory <strong>Evropského sboru solidarity</strong>.
+            {T.eu.pred} <strong>Czech Horizons z. s.</strong> {T.eu.za} <strong>{T.eu.program}</strong>.
           </p>
           <div className="zh-loga">
-            {LOGA.map(([src, alt, w, h]) => (
-              <Image key={src} src={src} alt={alt} width={w} height={h} style={{ height: h, width: 'auto' }} />
+            {LOGA.map(([src, , w, h], i) => (
+              <Image key={src} src={src} alt={T.eu.loga[i]} width={w} height={h} style={{ height: h, width: 'auto' }} />
             ))}
           </div>
-          <p className="zh-euText">
-            Tento projekt byl podpořen z programu Evropský sbor solidarity Evropské unie. Vyjádřené názory jsou výlučně
-            názory autorů a Evropská unie za ně nenese žádnou odpovědnost.
-          </p>
+          <p className="zh-euText">{T.eu.disclaimer}</p>
         </div>
       </section>
     </div>
@@ -218,11 +208,12 @@ const LOGA = [
 ];
 
 function Akce({ akce }) {
+  const T = useT();
   const ted = new Date();
   return (
     <section className="zh-sirka zh-akce">
       <h2 className="zh-nadpis">
-        Akce <i className="zh-zelena">u zahrádky.</i>
+        {T.akce.nadpis1} <i className="zh-zelena">{T.akce.nadpis2}</i>
       </h2>
       <ul className="zh-akceSeznam">
         {akce.map((a) => {
@@ -230,13 +221,13 @@ function Akce({ akce }) {
           return (
             <li key={a._id}>
               <span className="zh-akceDatum">
-                {d ? d.toLocaleDateString('cs-CZ', { day: 'numeric', month: 'long', year: 'numeric' }) : ''}
+                {d ? d.toLocaleDateString(T.datum, { day: 'numeric', month: 'long', year: 'numeric' }) : ''}
               </span>
               <span>
-                <strong>{a.nazev}</strong>
+                <strong>{(T.en && a.nazev_en) || a.nazev}</strong>
                 {a.misto && <span className="zh-akceMisto">{a.misto}</span>}
               </span>
-              <span className="zh-akceStav">{d && d < ted ? 'Proběhlo' : 'Chystáme'}</span>
+              <span className="zh-akceStav">{d && d < ted ? T.akce.probehlo : T.akce.chystame}</span>
             </li>
           );
         })}
@@ -261,6 +252,7 @@ const najdi = (id) => BYLINKY.find((b) => b.id === id);
 
 // Úvod a výběr sáčků sdílí jeden stav, proto jsou spolu v jedné komponentě.
 function Sacky() {
+  const T = useT();
   const [vybrana, setVybrana] = useState('levandule');
   const [cisloReceptu, setCisloReceptu] = useState(0);
   const sekce = useRef(null);
@@ -268,23 +260,50 @@ function Sacky() {
 
   const bylinka = najdi(vybrana);
   const truhlik = TRUHLIKY[bylinka.truhlik - 1];
-  const sada = RECEPTY[bylinka.recepty];
+  const sada = sadaBylinky(bylinka.recepty, T.en);
   const recept = sada?.recepty[cisloReceptu];
 
-  function vyber(id, recept = 0) {
+  // Vybraná bylinka jde do adresy (?bylinka=…), takže se dá sdílet a QR cedulky u truhlíků vedou rovnou na ni.
+  function vyber(id, recept = 0, zdroj = 'klik') {
     setVybrana(id);
     setCisloReceptu(recept);
+    const url = new URL(window.location.href);
+    url.searchParams.set('bylinka', id);
+    window.history.replaceState(null, '', url);
+    zmer('zahrada_sacek', { bylinka: id, zdroj });
   }
 
+  function vyberRecept(i) {
+    setCisloReceptu(i);
+    zmer('zahrada_recept', { bylinka: vybrana, recept: sada.recepty[i].nazev });
+  }
+
+  // Příchod z odkazu nebo z QR cedulky: otevřeme rovnou daný sáček.
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const id = params.get('bylinka');
+    if (!id || !najdi(id)) return;
+    const zQr = params.get('utm_medium') === 'qr';
+    // Až po prvním vykreslení, aby se serverové HTML shodovalo s klientem.
+    const t = setTimeout(() => {
+      setVybrana(id);
+      setCisloReceptu(0);
+      zmer('zahrada_sacek', { bylinka: id, zdroj: zQr ? 'qr' : 'odkaz' });
+      if (zQr) zmer('zahrada_qr', { bylinka: id });
+      sekce.current?.scrollIntoView({ block: 'start' });
+    }, 50);
+    return () => clearTimeout(t);
+  }, []);
+
   function vytahniZUvodu(id) {
-    vyber(id);
+    vyber(id, 0, 'uvod');
     sekce.current?.scrollIntoView({ block: 'start' });
   }
 
   function vylosuj() {
     const moznosti = BYLINKY.filter((b) => b.recepty && b.id !== vybrana);
     const b = moznosti[Math.floor(Math.random() * moznosti.length)];
-    vyber(b.id, Math.floor(Math.random() * RECEPTY[b.recepty].recepty.length));
+    vyber(b.id, Math.floor(Math.random() * sadaBylinky(b.recepty).recepty.length), 'los');
   }
 
   // Na mobilu je zásuvka širší než displej, vybraný sáček proto posuneme do záběru.
@@ -299,21 +318,18 @@ function Sacky() {
       <section className="zh-uvod">
         <div className="zh-sirka">
           <h1 className="zh-titul">
-            Sousedská
+            {T.uvod.titul1}
             <br />
-            <i>bylinková zahrádka.</i>
+            <i>{T.uvod.titul2}</i>
           </h1>
           <div className="zh-uvodRadek">
-            <p className="zh-perex">
-              Šest truhlíků a 51 bylin na Hanspaulce, volně přístupných každému, kdo jde kolem. Vytáhněte si sáček a
-              uvidíte, co s bylinkou doma.
-            </p>
+            <p className="zh-perex">{T.uvod.perex(POCET_RECEPTU)}</p>
             <div className="zh-tlacitka">
               <a href="#sacky" className="zh-tlacitko">
-                Vytáhnout sáček
+                {T.uvod.vytahnout}
               </a>
               <a href="#kde" className="zh-tlacitkoObrys">
-                Kde nás najdete
+                {T.uvod.kde}
               </a>
             </div>
           </div>
@@ -322,7 +338,7 @@ function Sacky() {
               <button
                 key={id}
                 type="button"
-                aria-label={`Otevřít sáček ${najdi(id).nazev}`}
+                aria-label={T.uvod.otevritSacek(jmenoBylinky(T, najdi(id)))}
                 onClick={() => vytahniZUvodu(id)}
                 style={{ '--uhel': `${uhel}deg`, '--posun': `${posun}px` }}
               >
@@ -336,9 +352,9 @@ function Sacky() {
       <section id="sacky" ref={sekce} className="zh-vyber">
         <div className="zh-sirka">
           <div className="zh-vyberHlava">
-            <h2 className="zh-nadpis">{truhlik.nazev}</h2>
+            <h2 className="zh-nadpis">{T.truhliky[truhlik.cislo - 1]}</h2>
             <button type="button" className="zh-tlacitkoZlute" onClick={vylosuj}>
-              Vylosovat recept
+              {T.vyber.vylosovat}
             </button>
           </div>
 
@@ -351,7 +367,7 @@ function Sacky() {
                 onClick={() => vyber(BYLINKY.find((b) => b.truhlik === t.cislo).id)}
                 style={{ background: t.barvy.podklad, color: t.barvy.text }}
               >
-                {t.nazev}
+                {T.truhliky[t.cislo - 1]}
               </button>
             ))}
           </div>
@@ -362,7 +378,7 @@ function Sacky() {
                 <button
                   key={b.id}
                   type="button"
-                  aria-label={b.nazev}
+                  aria-label={jmenoBylinky(T, b)}
                   aria-pressed={b.id === vybrana}
                   onClick={() => vyber(b.id)}
                 >
@@ -380,22 +396,24 @@ function Sacky() {
             <div className="zh-list">
               <div className="zh-listSvar" />
               <div className="zh-listObsah">
-                {recept ? (
+                {recept && (
                   <>
                     <dl className="zh-rady">
                       <div>
-                        <dt>Kolik utrhnout</dt>
+                        <dt>{T.vyber.kolik}</dt>
                         <dd>{recept.kolik}</dd>
                       </div>
                       <div>
-                        <dt>Jak trhat</dt>
+                        <dt>{T.vyber.jak}</dt>
                         <dd>{sada.jakTrhat}</dd>
                       </div>
                       <div>
-                        <dt>V zimě</dt>
+                        <dt>{T.vyber.zima}</dt>
                         <dd>{sada.vZime}</dd>
                       </div>
                     </dl>
+
+                    {sada.upozorneni && <p className="zh-pozor">{sada.upozorneni}</p>}
 
                     {sada.recepty.length > 1 && (
                       <div className="zh-prepinac">
@@ -404,9 +422,9 @@ function Sacky() {
                             key={r.nazev}
                             type="button"
                             aria-pressed={i === cisloReceptu}
-                            onClick={() => setCisloReceptu(i)}
+                            onClick={() => vyberRecept(i)}
                           >
-                            {r.druh}: {r.nazev}
+                            {r.druhText}: {r.nazev}
                           </button>
                         ))}
                       </div>
@@ -430,17 +448,10 @@ function Sacky() {
                         ))}
                       </ol>
                     </div>
-                  </>
-                ) : (
-                  <>
-                    <h3 className="zh-receptNazev">Jen na koukání a přivonění</h3>
-                    <p className="zh-poznamka">{bylinka.poznamka}</p>
+                    {recept.tip && <p className="zh-tip">{recept.tip}</p>}
                   </>
                 )}
-                <p className="zh-upozorneni">
-                  Bylinky opláchněte a berte jen ty, které bezpečně poznáte. Pokud jste těhotná, kojíte nebo berete
-                  léky, poraďte se o bylinných čajích s lékařem či lékárníkem.
-                </p>
+                <p className="zh-upozorneni">{T.vyber.upozorneni}</p>
               </div>
             </div>
           </div>
@@ -455,12 +466,12 @@ function Sacky() {
 const EMAIL = 'info@czechhorizons.eu';
 
 // Odešle zprávu stejnou službou jako zbytek webu. Vrací true, když se povedlo.
-async function odesli({ jmeno, email, zprava }) {
+async function odesli({ jmeno, email, zprava }, predmet) {
   try {
     const res = await fetch(`https://formsubmit.co/ajax/${EMAIL}`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-      body: JSON.stringify({ _subject: `Bylinková zahrádka – zpráva od ${jmeno}`, jmeno, email, zprava }),
+      body: JSON.stringify({ _subject: predmet(jmeno), jmeno, email, zprava }),
     });
     const data = await res.json();
     return data.success === true || data.success === 'true';
@@ -470,13 +481,16 @@ async function odesli({ jmeno, email, zprava }) {
 }
 
 function Formular() {
+  const T = useT();
+  const F = T.formular;
   const [stav, setStav] = useState('ceka');
 
   async function onSubmit(e) {
     e.preventDefault();
     const form = e.currentTarget;
     setStav('odesila');
-    const ok = await odesli(Object.fromEntries(new FormData(form)));
+    const ok = await odesli(Object.fromEntries(new FormData(form)), F.predmet);
+    if (ok) zmer('zahrada_zprava', {});
     setStav(ok ? 'hotovo' : 'chyba');
     if (ok) form.reset();
   }
@@ -484,10 +498,10 @@ function Formular() {
   return (
     <form className="zh-pohled" onSubmit={onSubmit}>
       <div className="zh-pohledStrana">
-        <h3 className="zh-mensiNadpis">Napište nám pohled</h3>
-        <p>Chcete pomoct s péčí, poslat recept, nebo navrhnout, co zasadit příště?</p>
+        <h3 className="zh-mensiNadpis">{F.nadpis}</h3>
+        <p>{F.perex}</p>
         <label className="zh-pole">
-          Zpráva
+          {F.zprava}
           <textarea name="zprava" rows={8} required />
         </label>
       </div>
@@ -511,20 +525,20 @@ function Formular() {
           />
         </svg>
         <label className="zh-pole">
-          Vaše jméno
+          {F.jmeno}
           <input type="text" name="jmeno" autoComplete="name" required />
         </label>
         <label className="zh-pole">
-          Váš e-mail
+          {F.email}
           <input type="email" name="email" autoComplete="email" required />
         </label>
         <button type="submit" className="zh-tlacitko" disabled={stav === 'odesila'}>
-          {stav === 'odesila' ? 'Odesílám…' : 'Odeslat zprávu'}
+          {stav === 'odesila' ? F.odesilam : F.odeslat}
         </button>
-        {stav === 'hotovo' && <p role="status">Díky, zpráva je na cestě. Ozveme se.</p>}
+        {stav === 'hotovo' && <p role="status">{F.hotovo}</p>}
         {stav === 'chyba' && (
           <p role="alert">
-            Odeslání se nezdařilo. Napište nám přímo na <a href={`mailto:${EMAIL}`}>{EMAIL}</a>.
+            {F.chyba} <a href={`mailto:${EMAIL}`}>{EMAIL}</a>.
           </p>
         )}
       </div>
@@ -532,17 +546,108 @@ function Formular() {
   );
 }
 
+// ===== Cedulky k truhlíkům (tisk) =====
+
+// Adresa, na kterou vede QR kód na cedulce. utm parametry odliší v Analytics návštěvy od truhlíků.
+const adresaCedulky = (id) =>
+  `https://www.czechhorizons.eu/lokalni/bylinkova-zahrada?bylinka=${id}&utm_source=cedulka&utm_medium=qr`;
+
+// Tisková stránka s cedulkou pro každou bylinu: barva truhlíku, kresba, jméno a QR kód na její sáček.
+export function Cedulky() {
+  return (
+    <div className="ced-stranka">
+      <style dangerouslySetInnerHTML={{ __html: STYLY_CEDULKY }} />
+      <div className="ced-hlava">
+        <h1>Cedulky k truhlíkům</h1>
+        <p>
+          {BYLINKY.length} cedulek, 9 na stránku A4. Tiskněte bez okrajů navíc a v měřítku 100 %, pak zalaminujte.
+          Před tiskem všech zkuste jeden QR kód naskenovat mobilem.
+        </p>
+        <button type="button" onClick={() => window.print()}>
+          Vytisknout
+        </button>
+      </div>
+      <div className="ced-mrizka">
+        {BYLINKY.map((b) => {
+          const { barvy } = TRUHLIKY[b.truhlik - 1];
+          const qr = qrSvg(adresaCedulky(b.id));
+          return (
+            <div key={b.id} className="ced-karta">
+              <div className="ced-pruh" style={{ background: barvy.podklad, color: barvy.text }}>
+                <span>Truhlík {b.truhlik}</span>
+                <span>{TEXTY.cs.truhliky[b.truhlik - 1]}</span>
+              </div>
+              <div className="ced-telo">
+                <div className="ced-jmeno">
+                  <Bylinka
+                    className="ced-kresba"
+                    kresba={b.kresba}
+                    barvy={{ ...barvy, kvet: b.kvete ? barvy.kvet : null, stred: '#a9531a' }}
+                  />
+                  <div>
+                    <strong>{b.nazev}</strong>
+                    <em>{b.latinsky}</em>
+                    <span>{TEXTY.en.bylinky[b.id]}</span>
+                  </div>
+                </div>
+                <svg viewBox={`-2 -2 ${qr.velikost + 4} ${qr.velikost + 4}`} className="ced-qr" shapeRendering="crispEdges">
+                  <rect x="-2" y="-2" width={qr.velikost + 4} height={qr.velikost + 4} fill="#fff" />
+                  <path d={qr.cesta} fill="#0f2420" />
+                </svg>
+                <p className="ced-vyzva">
+                  Naskenujte: recepty a návody
+                  <br />
+                  <span>Scan for recipes</span>
+                </p>
+              </div>
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+const STYLY_CEDULKY = `
+.ced-stranka { font-family: var(--font-poppins), Poppins, sans-serif; color: #0f2420; background: #ebe2cf; min-height: 100vh; padding: 32px 16px; }
+.ced-hlava { max-width: 210mm; margin: 0 auto 24px; }
+.ced-hlava h1 { font-size: 32px; font-weight: 800; letter-spacing: -0.03em; }
+.ced-hlava p { margin: 8px 0 16px; max-width: 60ch; line-height: 1.5; }
+.ced-hlava button { min-height: 48px; padding: 0 24px; border: 0; border-radius: 100px; background: #0f2420; color: #f7f2e8; font: inherit; font-weight: 700; cursor: pointer; }
+.ced-mrizka { display: grid; grid-template-columns: repeat(3, 63mm); gap: 4mm; justify-content: center; }
+.ced-karta { width: 63mm; height: 88mm; display: flex; flex-direction: column; overflow: hidden; border-radius: 3mm; background: #f7f2e8; break-inside: avoid; outline: 0.2mm dashed #adb6ae; outline-offset: 1mm; }
+.ced-pruh { display: flex; justify-content: space-between; gap: 2mm; padding: 2.2mm 3mm; font-size: 7.5pt; font-weight: 700; }
+.ced-pruh span:last-child { text-align: right; font-weight: 500; }
+.ced-telo { flex: 1; display: flex; flex-direction: column; align-items: center; padding: 3mm 4mm 3.5mm; }
+.ced-jmeno { display: flex; align-items: center; gap: 2.5mm; width: 100%; min-height: 16mm; }
+.ced-kresba { width: 12mm; height: 16mm; flex: none; }
+.ced-jmeno strong { display: block; font-size: 12.5pt; font-weight: 800; letter-spacing: -0.02em; line-height: 1.05; }
+.ced-jmeno em { display: block; margin-top: 0.8mm; font-size: 7pt; font-weight: 300; }
+.ced-jmeno span { display: block; font-size: 7pt; font-weight: 500; opacity: 0.75; }
+.ced-qr { width: 40mm; height: 40mm; margin-top: auto; }
+.ced-vyzva { margin-top: 2mm; font-size: 8pt; font-weight: 700; text-align: center; line-height: 1.25; }
+.ced-vyzva span { font-weight: 400; }
+@page { size: A4; margin: 10mm; }
+@media print {
+  .ced-stranka { background: none; padding: 0; }
+  .ced-hlava { display: none; }
+  .ced-mrizka { gap: 3mm; }
+  .ced-karta { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}
+`;
+
 // ===== Jeden sáček =====
 
 // Jeden sáček. Všechno uvnitř se škáluje podle jeho šířky, takže stačí nastavit šířku rodiče.
 function Sacek({ bylinka }) {
+  const T = useT();
   const { barvy } = TRUHLIKY[bylinka.truhlik - 1];
-  const sada = RECEPTY[bylinka.recepty];
+  const sada = sadaBylinky(bylinka.recepty, T.en);
   return (
     <span className="zh-sacekObal">
       <span className="zh-sacek" style={{ '--podklad': barvy.podklad, '--text': barvy.text, '--slunce': barvy.slunce }}>
         <span className="zh-sacekSvar" />
-        <span className="zh-sacekNazev">{bylinka.nazev}</span>
+        <span className="zh-sacekNazev">{jmenoBylinky(T, bylinka)}</span>
         <span className="zh-sacekObrazek">
           <span className="zh-sacekSlunce" />
           <Bylinka
@@ -552,8 +657,10 @@ function Sacek({ bylinka }) {
           />
         </span>
         <span className="zh-sacekStitek">
-          <span>Truhlík {bylinka.truhlik}</span>
-          <span>{sada ? POUZITI[sada.recepty[0].druh] : 'na přivonění'}</span>
+          <span>
+            {T.vyber.truhlik} {bylinka.truhlik}
+          </span>
+          <span>{sada?.stitek}</span>
         </span>
       </span>
     </span>
@@ -672,8 +779,7 @@ const TRUHLIKY = [
 
 // Bylinky.
 //   kresba:   která ilustrace ze souboru kresby.js se použije
-//   recepty:  klíč do RECEPTY níže, null = bylinka je jen na koukání a přivonění
-//   poznamka: text k bylinkám bez receptu
+//   recepty:  klíč (nebo pole klíčů) do RECEPTY v recepty-zahradka.js, null = bylinka je jen na koukání a přivonění
 const BYLINKY = [
   {
     id: 'honeymelon',
@@ -727,8 +833,7 @@ const BYLINKY = [
     truhlik: 1,
     kresba: 'santolina',
     kvete: true,
-    recepty: null,
-    poznamka: 'Promněte šedý lístek mezi prsty, voní silně a kořenitě.',
+    recepty: 'santolina',
   },
   {
     id: 'santolinar',
@@ -737,8 +842,7 @@ const BYLINKY = [
     truhlik: 1,
     kresba: 'santolina',
     kvete: true,
-    recepty: null,
-    poznamka: 'Promněte zelený lístek, voní trochu po olivách.',
+    recepty: 'santolina',
   },
   {
     id: 'netresk',
@@ -747,8 +851,7 @@ const BYLINKY = [
     truhlik: 1,
     kresba: 'netresk',
     kvete: false,
-    recepty: null,
-    poznamka: 'Dužnatá růžice, která vydrží sucho i mráz.',
+    recepty: 'netresk',
   },
   {
     id: 'yzop',
@@ -775,7 +878,7 @@ const BYLINKY = [
     truhlik: 1,
     kresba: 'levandule',
     kvete: true,
-    recepty: 'levandule',
+    recepty: 'levandin',
   },
   {
     id: 'petrzel',
@@ -856,7 +959,7 @@ const BYLINKY = [
     truhlik: 3,
     kresba: 'mata',
     kvete: false,
-    recepty: 'mata',
+    recepty: ['pomeranc', 'mata'],
   },
   {
     id: 'cokolada',
@@ -865,7 +968,7 @@ const BYLINKY = [
     truhlik: 3,
     kresba: 'mata',
     kvete: true,
-    recepty: 'mata',
+    recepty: ['cokolada', 'mata'],
   },
   {
     id: 'marinka',
@@ -874,8 +977,7 @@ const BYLINKY = [
     truhlik: 3,
     kresba: 'marinka',
     kvete: true,
-    recepty: null,
-    poznamka: 'Nejvíc voní, když lístky zavadnou.',
+    recepty: 'marinka',
   },
   {
     id: 'rimska',
@@ -893,7 +995,7 @@ const BYLINKY = [
     truhlik: 3,
     kresba: 'medunka',
     kvete: false,
-    recepty: 'mata',
+    recepty: ['jablecna', 'mata'],
   },
   {
     id: 'medunka',
@@ -911,7 +1013,7 @@ const BYLINKY = [
     truhlik: 3,
     kresba: 'mata',
     kvete: true,
-    recepty: 'mata',
+    recepty: ['marocka', 'mata'],
   },
   {
     id: 'klasnata',
@@ -929,8 +1031,7 @@ const BYLINKY = [
     truhlik: 3,
     kresba: 'yzop',
     kvete: true,
-    recepty: null,
-    poznamka: 'Přivoňte si. Kočky ji milují.',
+    recepty: 'santa',
   },
   {
     id: 'lipie',
@@ -939,7 +1040,7 @@ const BYLINKY = [
     truhlik: 4,
     kresba: 'marinka',
     kvete: true,
-    recepty: 'sladka',
+    recepty: 'lipie',
   },
   {
     id: 'stevie',
@@ -948,7 +1049,7 @@ const BYLINKY = [
     truhlik: 4,
     kresba: 'verbena',
     kvete: true,
-    recepty: 'sladka',
+    recepty: 'stevie',
   },
   {
     id: 'verbena',
@@ -993,7 +1094,7 @@ const BYLINKY = [
     truhlik: 4,
     kresba: 'bazalka',
     kvete: false,
-    recepty: 'bazalka',
+    recepty: ['bazalkaf', 'bazalka'],
   },
   {
     id: 'bazalkac',
@@ -1002,7 +1103,7 @@ const BYLINKY = [
     truhlik: 4,
     kresba: 'medunka',
     kvete: false,
-    recepty: 'bazalka',
+    recepty: ['bazalkac', 'bazalka'],
   },
   {
     id: 'rymovnik',
@@ -1020,8 +1121,7 @@ const BYLINKY = [
     truhlik: 5,
     kresba: 'anginovnik',
     kvete: true,
-    recepty: null,
-    poznamka: 'Krásné skvrnité květy. Nejezte ji, je jen na koukání.',
+    recepty: 'anginovnik',
   },
   {
     id: 'rericha',
@@ -1039,8 +1139,7 @@ const BYLINKY = [
     truhlik: 5,
     kresba: 'trezalka',
     kvete: true,
-    recepty: null,
-    poznamka: 'Žlutý květ z luk. Může ovlivnit účinek léků, proto ji netrhejte na čaj.',
+    recepty: 'trezalka',
   },
   {
     id: 'stovik',
@@ -1058,8 +1157,7 @@ const BYLINKY = [
     truhlik: 5,
     kresba: 'ostropestrec',
     kvete: true,
-    recepty: null,
-    poznamka: 'Pozor na ostny. Poznáte ho podle bílého mramorování.',
+    recepty: 'ostropestrec',
   },
   {
     id: 'cola',
@@ -1077,8 +1175,7 @@ const BYLINKY = [
     truhlik: 5,
     kresba: 'pelynek',
     kvete: true,
-    recepty: null,
-    poznamka: 'Jen přivoňte, do jídla ani čaje nepatří.',
+    recepty: 'pelynek',
   },
   {
     id: 'brotan',
@@ -1087,8 +1184,7 @@ const BYLINKY = [
     truhlik: 5,
     kresba: 'pelynek',
     kvete: false,
-    recepty: null,
-    poznamka: 'Promněte větvičku, voní svěže a trochu po citronu.',
+    recepty: 'brotan',
   },
   {
     id: 'materidouska',
@@ -1097,7 +1193,7 @@ const BYLINKY = [
     truhlik: 6,
     kresba: 'tymian',
     kvete: true,
-    recepty: 'tymian',
+    recepty: 'materidouska',
   },
   {
     id: 'materidouskac',
@@ -1106,7 +1202,7 @@ const BYLINKY = [
     truhlik: 6,
     kresba: 'tymian',
     kvete: true,
-    recepty: 'tymian',
+    recepty: ['materidouskac', 'materidouska'],
   },
   {
     id: 'oregano',
@@ -1147,644 +1243,6 @@ const BYLINKY = [
 ];
 
 // Recepty. Víc odrůd může sdílet jednu sadu (třeba všechny máty mají "mata").
-const RECEPTY = {
-  mata: {
-    jakTrhat: 'Uštípněte vršek stonku těsně nad párem listů. Rostlina se pak rozvětví.',
-    vZime: 'Ze sušené stačí 1 lžička na hrnek.',
-    recepty: [
-      {
-        druh: 'K pití',
-        nazev: 'Čerstvý mátový čaj',
-        cas: '8 minut',
-        porce: '2 hrnky',
-        kolik: '10 lístků',
-        suroviny: ['10 lístků máty', '500 ml vody', '2 plátky citronu', 'med podle chuti'],
-        postup: [
-          'Lístky opláchněte a lehce promněte v dlani.',
-          'Zalijte vodou těsně po varu a přikryjte.',
-          'Po 5 až 7 minutách slijte, přidejte citron a med.',
-        ],
-      },
-      {
-        druh: 'K jídlu',
-        nazev: 'Mátový jogurt k pečené zelenině',
-        cas: '5 minut',
-        porce: '4 porce',
-        kolik: '8 lístků',
-        suroviny: ['8 lístků máty', '200 g bílého jogurtu', '1 lžíce citronové šťávy', 'špetka soli'],
-        postup: [
-          'Mátu nasekejte nadrobno.',
-          'Smíchejte s jogurtem, citronem a solí.',
-          'Nechte chvíli odležet a podávejte k zelenině nebo plackám.',
-        ],
-      },
-    ],
-  },
-  medunka: {
-    jakTrhat: 'Berte mladé listy z vršku, nejvíc voní před květem.',
-    vZime: 'Sušením ztrácí vůni, lepší je zamrazit lístky v ledu.',
-    recepty: [
-      {
-        druh: 'K pití',
-        nazev: 'Meduňková limonáda',
-        cas: '10 minut',
-        porce: '1 litr',
-        kolik: '12 lístků',
-        suroviny: ['12 lístků meduňky', '1 citron', '2 lžíce medu', '1 l studené vody'],
-        postup: [
-          'Med rozmíchejte ve sklenici teplé vody.',
-          'Přidejte promnuté lístky a šťávu z citronu.',
-          'Dolijte studenou vodou a nechte půl hodiny v lednici.',
-        ],
-      },
-      {
-        druh: 'K jídlu',
-        nazev: 'Ovocný salát s meduňkou',
-        cas: '10 minut',
-        porce: '2 porce',
-        kolik: '6 lístků',
-        suroviny: ['6 lístků meduňky', '1 jablko', '1 pomeranč', '1 lžička medu'],
-        postup: [
-          'Ovoce nakrájejte na kousky, šťávu si nechte.',
-          'Meduňku nakrájejte na tenké proužky.',
-          'Vše promíchejte s medem a hned podávejte.',
-        ],
-      },
-    ],
-  },
-  bazalka: {
-    jakTrhat: 'Zaštípněte celý vršek nad dvojicí listů, ne jednotlivé velké listy.',
-    vZime: 'Místo sušené použijte kostku z mrazáku.',
-    recepty: [
-      {
-        druh: 'K jídlu',
-        nazev: 'Topinky s rajčaty a bazalkou',
-        cas: '10 minut',
-        porce: '2 porce',
-        kolik: '8 lístků',
-        suroviny: [
-          '8 lístků bazalky',
-          '4 krajíčky chleba',
-          '2 zralá rajčata',
-          '1 stroužek česneku',
-          'olivový olej, sůl',
-        ],
-        postup: [
-          'Rajčata nakrájejte, osolte a promíchejte s olejem.',
-          'Chleba opečte nasucho a potřete česnekem.',
-          'Navrch dejte rajčata a natrhanou bazalku.',
-        ],
-      },
-      {
-        druh: 'Do zásoby',
-        nazev: 'Bazalka v ledových kostkách',
-        cas: '5 minut a mražení',
-        porce: '6 kostek',
-        kolik: '2 vršky, asi 15 lístků',
-        suroviny: ['15 lístků bazalky', '6 lžic olivového oleje'],
-        postup: [
-          'Bazalku nasekejte a rozdělte do formy na led.',
-          'Zalijte olejem a hned dejte do mrazáku.',
-          'Kostky přidávejte zmrazené rovnou do omáčky.',
-        ],
-      },
-    ],
-  },
-  rozmaryn: {
-    jakTrhat: 'Ustřihněte mladou zelenou špičku, do dřeva nestříhejte.',
-    vZime: 'Sušený funguje skvěle, dejte ho polovinu.',
-    recepty: [
-      {
-        druh: 'K jídlu',
-        nazev: 'Pečené brambory s rozmarýnem',
-        cas: '10 minut a 40 minut v troubě',
-        porce: '4 porce',
-        kolik: '1 větvička',
-        suroviny: ['1 větvička rozmarýnu', '1 kg brambor', '3 lžíce oleje', 'sůl'],
-        postup: [
-          'Troubu předehřejte na 200 °C, brambory nakrájejte na měsíčky.',
-          'Promíchejte s olejem, solí a lístky rozmarýnu.',
-          'Pečte asi 40 minut dozlatova, v půlce obraťte.',
-        ],
-      },
-      {
-        druh: 'Do zásoby',
-        nazev: 'Rozmarýnová sůl',
-        cas: '10 minut a sušení',
-        porce: '1 sklenička',
-        kolik: '2 větvičky',
-        suroviny: ['2 větvičky rozmarýnu', '100 g hrubé soli'],
-        postup: [
-          'Jehličky otrhejte a nasekejte nadrobno.',
-          'Promněte se solí a rozprostřete na plech.',
-          'Nechte přes noc vyschnout a přesypte do skleničky.',
-        ],
-      },
-    ],
-  },
-  tymian: {
-    jakTrhat: 'Stříhejte tenké zelené konce, asi 5 cm dlouhé.',
-    vZime: 'Ze sušeného stačí půl lžičky místo 3 snítek.',
-    recepty: [
-      {
-        druh: 'K jídlu',
-        nazev: 'Houby na tymiánu',
-        cas: '15 minut',
-        porce: '2 porce',
-        kolik: '3 snítky',
-        suroviny: ['3 snítky tymiánu', '300 g žampionů', '1 lžíce másla', '1 stroužek česneku', 'sůl'],
-        postup: [
-          'Houby opékejte na másle, dokud se nevypaří voda.',
-          'Přidejte česnek a otrhané lístky tymiánu.',
-          'Po minutě osolte a podávejte na chlebu nebo k rýži.',
-        ],
-      },
-      {
-        druh: 'K pití',
-        nazev: 'Tymiánový čaj s medem',
-        cas: '10 minut',
-        porce: '1 hrnek',
-        kolik: '3 snítky',
-        suroviny: ['3 snítky tymiánu', '250 ml vody', '1 lžička medu', 'plátek citronu'],
-        postup: [
-          'Snítky zalijte horkou vodou a přikryjte.',
-          'Nechte 5 minut louhovat a vyndejte je.',
-          'Až čaj trochu vychladne, přidejte med a citron.',
-        ],
-      },
-    ],
-  },
-  salvej: {
-    jakTrhat: 'Berte jednotlivé větší listy zespodu, vršky nechte růst.',
-    vZime: 'Sušená je výraznější, stačí třetina.',
-    recepty: [
-      {
-        druh: 'K jídlu',
-        nazev: 'Těstoviny se šalvějovým máslem',
-        cas: '15 minut',
-        porce: '2 porce',
-        kolik: '8 listů',
-        suroviny: ['8 listů šalvěje', '200 g těstovin', '50 g másla', 'strouhaný tvrdý sýr'],
-        postup: [
-          'Uvařte těstoviny a nechte si trochu vody z vaření.',
-          'Na másle nechte šalvěj zkřehnout, až máslo zavoní po oříšcích.',
-          'Přidejte těstoviny, lžíci vody a sýr.',
-        ],
-      },
-      {
-        druh: 'K jídlu',
-        nazev: 'Křupavé šalvějové lístky',
-        cas: '5 minut',
-        porce: 'ozdoba na 2 polévky',
-        kolik: '10 listů',
-        suroviny: ['10 listů šalvěje', '2 lžíce oleje', 'špetka soli'],
-        postup: [
-          'Listy dobře osušte, jinak bude olej prskat.',
-          'Opékejte je v oleji asi 20 sekund z každé strany.',
-          'Osolte a dejte na dýňovou polévku nebo kaši.',
-        ],
-      },
-    ],
-  },
-  oregano: {
-    jakTrhat: 'Ustřihněte horní třetinu stonku, nejlépe než rozkvete.',
-    vZime: 'Sušené je aromatičtější než čerstvé, dejte ho třetinu.',
-    recepty: [
-      {
-        druh: 'K jídlu',
-        nazev: 'Rychlá rajčatová omáčka',
-        cas: '20 minut',
-        porce: '4 porce',
-        kolik: '3 snítky',
-        suroviny: ['3 snítky oregana', '1 plechovka rajčat', '2 stroužky česneku', '2 lžíce oleje', 'sůl'],
-        postup: [
-          'Česnek krátce orestujte na oleji.',
-          'Přidejte rajčata a 15 minut vařte.',
-          'Na konci vmíchejte lístky oregana a osolte.',
-        ],
-      },
-      {
-        druh: 'Do zásoby',
-        nazev: 'Sušené oregano',
-        cas: '5 minut a 1 až 2 týdny',
-        porce: '1 malá sklenička',
-        kolik: '6 snítek',
-        suroviny: ['6 snítek oregana', 'provázek', 'sklenička s víčkem'],
-        postup: [
-          'Snítky svažte a pověste na suché, tmavší místo.',
-          'Až se lístky drolí, sdrhněte je ze stonků.',
-          'Uložte do skleničky, mimo světlo.',
-        ],
-      },
-    ],
-  },
-  levandule: {
-    jakTrhat: 'Stříhejte květy na stonku, pár klasů vždy nechte včelám.',
-    vZime: 'Sušené květy jsou silnější, dejte jich polovinu.',
-    recepty: [
-      {
-        druh: 'Do zásoby',
-        nazev: 'Levandulový cukr',
-        cas: '5 minut a týden odležení',
-        porce: '1 sklenička',
-        kolik: '4 klasy',
-        suroviny: ['1 lžička květů levandule', '200 g cukru'],
-        postup: [
-          'Z klasů sdrhněte květy a nechte je den proschnout.',
-          'Smíchejte s cukrem a zavřete do skleničky.',
-          'Po týdnu prosijte. Hodí se na sušenky i do čaje.',
-        ],
-      },
-      {
-        druh: 'K jídlu',
-        nazev: 'Levandulové sušenky',
-        cas: '30 minut',
-        porce: 'asi 20 kusů',
-        kolik: '4 klasy',
-        suroviny: ['1 lžička květů levandule', '150 g hladké mouky', '100 g másla', '50 g cukru'],
-        postup: [
-          'Vše zpracujte na těsto a vytvarujte váleček.',
-          'Nechte ztuhnout v lednici a nakrájejte na kolečka.',
-          'Pečte při 170 °C asi 12 minut, okraje mají jen zezlátnout.',
-        ],
-      },
-    ],
-  },
-  pazitka: {
-    jakTrhat: 'Stříhejte 3 cm nad zemí, za pár týdnů doroste.',
-    vZime: 'Mraženou sypte rovnou na jídlo, sušená skoro nechutná.',
-    recepty: [
-      {
-        druh: 'K jídlu',
-        nazev: 'Vajíčková pomazánka',
-        cas: '10 minut',
-        porce: '4 krajíce',
-        kolik: '10 stébel',
-        suroviny: ['10 stébel pažitky', '3 vejce natvrdo', '100 g tvarohu', '1 lžička hořčice', 'sůl, pepř'],
-        postup: [
-          'Vejce rozmačkejte vidličkou.',
-          'Přidejte tvaroh, hořčici, sůl a pepř.',
-          'Vmíchejte nastříhanou pažitku, trochu si nechte navrch.',
-        ],
-      },
-      {
-        druh: 'Do zásoby',
-        nazev: 'Pažitkové máslo',
-        cas: '10 minut',
-        porce: '1 váleček',
-        kolik: '15 stébel',
-        suroviny: ['15 stébel pažitky', '125 g změklého másla', 'špetka soli'],
-        postup: [
-          'Pažitku nastříhejte najemno a smíchejte s máslem.',
-          'Zabalte do papíru na pečení a vytvarujte váleček.',
-          'Uložte do mrazáku a krájejte podle potřeby.',
-        ],
-      },
-    ],
-  },
-  petrzel: {
-    jakTrhat: 'Berte vnější stonky u země, střed nechte dorůstat.',
-    vZime: 'Snese i mráz, takže se dá často trhat i v zimě.',
-    recepty: [
-      {
-        druh: 'K jídlu',
-        nazev: 'Petrželová posypka s citronem',
-        cas: '5 minut',
-        porce: '4 porce',
-        kolik: '5 stonků',
-        suroviny: ['5 stonků petržele', 'kůra z 1 bio citronu', '1 malý stroužek česneku'],
-        postup: [
-          'Petržel nasekejte nadrobno.',
-          'Přidejte nastrouhanou kůru a utřený česnek.',
-          'Sypte na polévku, rybu nebo pečenou zeleninu.',
-        ],
-      },
-      {
-        druh: 'Do zásoby',
-        nazev: 'Petržel do mrazáku',
-        cas: '5 minut a mražení',
-        porce: '1 krabička',
-        kolik: '6 stonků',
-        suroviny: ['6 stonků petržele', 'krabička s víčkem'],
-        postup: [
-          'Petržel opláchněte a opravdu dobře osušte.',
-          'Nasekejte ji a volně nasypte do krabičky.',
-          'Zmrazte a nabírejte lžičkou přímo do hrnce.',
-        ],
-      },
-    ],
-  },
-  libecek: {
-    jakTrhat: 'Stačí jeden vnější list, má opravdu silnou chuť.',
-    vZime: 'Použijte libečkovou sůl nebo mražené lístky.',
-    recepty: [
-      {
-        druh: 'K jídlu',
-        nazev: 'Bramborová polévka s libečkem',
-        cas: '30 minut',
-        porce: '4 porce',
-        kolik: '1 list',
-        suroviny: ['1 list libečku', '500 g brambor', '2 mrkve a 1 cibule', '1 l vývaru', '1 lžíce másla'],
-        postup: [
-          'Cibuli zpěňte na másle, přidejte mrkev a brambory.',
-          'Zalijte vývarem a vařte 20 minut doměkka.',
-          'Libeček nasekejte a přidejte na posledních 5 minut.',
-        ],
-      },
-      {
-        druh: 'Do zásoby',
-        nazev: 'Libečková sůl do polévek',
-        cas: '10 minut a sušení',
-        porce: '1 sklenička',
-        kolik: '2 listy',
-        suroviny: ['2 listy libečku', '100 g soli'],
-        postup: [
-          'Lístky nasekejte úplně najemno.',
-          'Promněte se solí a rozprostřete na plech.',
-          'Nechte přes noc vyschnout. Nahradí kostku bujónu.',
-        ],
-      },
-    ],
-  },
-  kopr: {
-    jakTrhat: 'Ustřihněte jemné postranní lístky, hlavní stonek nechte.',
-    vZime: 'Z mrazáku chutná skoro jako čerstvý.',
-    recepty: [
-      {
-        druh: 'K jídlu',
-        nazev: 'Okurkový salát s koprem',
-        cas: '10 minut',
-        porce: '2 porce',
-        kolik: '3 snítky',
-        suroviny: ['3 snítky kopru', '1 salátová okurka', '150 g bílého jogurtu', '1 lžíce citronové šťávy', 'sůl'],
-        postup: [
-          'Okurku nakrájejte na tenká kolečka a osolte.',
-          'Po 5 minutách slijte vodu.',
-          'Promíchejte s jogurtem, citronem a nasekaným koprem.',
-        ],
-      },
-      {
-        druh: 'K jídlu',
-        nazev: 'Koprová omáčka',
-        cas: '20 minut',
-        porce: '4 porce',
-        kolik: '6 snítek',
-        suroviny: ['6 snítek kopru', '30 g másla a 30 g mouky', '500 ml mléka', '1 lžíce octa', 'sůl, cukr'],
-        postup: [
-          'Z másla a mouky udělejte světlou jíšku.',
-          'Vmíchejte mléko a za míchání vařte 10 minut.',
-          'Dochuťte octem, solí a cukrem, kopr přidejte nakonec.',
-        ],
-      },
-    ],
-  },
-  honey: {
-    jakTrhat: 'Utrhněte mladé lístky a červené kvítky.',
-    vZime: 'Mráz nevydrží, na zimu ji schováváme dovnitř.',
-    recepty: [
-      {
-        druh: 'K jídlu',
-        nazev: 'Meloun se šalvějí a limetkou',
-        cas: '10 minut',
-        porce: '4 porce',
-        kolik: '8 lístků',
-        suroviny: ['½ cukrového melounu', '8 lístků šalvěje honey melon', '1 limetka', '1 lžíce medu'],
-        postup: [
-          'Meloun nakrájejte na kostky.',
-          'Lístky nakrájejte na nudličky a promíchejte s melounem.',
-          'Zakápněte limetkou s medem a ozdobte kvítky.',
-        ],
-      },
-    ],
-  },
-  yzop: {
-    jakTrhat: 'Ustřihněte mladou špičku, klidně i s modrým květem.',
-    vZime: 'Keřík přezimuje venku, mladé špičky sklízejte až na jaře.',
-    recepty: [
-      {
-        druh: 'K jídlu',
-        nazev: 'Pečená mrkev s yzopem',
-        cas: '35 minut',
-        porce: '4 porce',
-        kolik: '1 snítka',
-        suroviny: ['1 snítka yzopu', '600 g mrkve', '2 lžíce oleje', '1 lžíce medu', 'sůl'],
-        postup: [
-          'Mrkev rozkrojte podélně a promíchejte s olejem a solí.',
-          'Pečte 25 minut při 200 °C.',
-          'Přidejte med a lístky yzopu a ještě 5 minut dopečte.',
-        ],
-      },
-    ],
-  },
-  koriandr: {
-    jakTrhat: 'Stříhejte vnější stonky, střed nechte růst.',
-    vZime: 'Sušením vůni ztrácí, lepší je nasekat ho do mrazáku.',
-    recepty: [
-      {
-        druh: 'K jídlu',
-        nazev: 'Rajčatová salsa s koriandrem',
-        cas: '10 minut',
-        porce: '4 porce',
-        kolik: '6 stonků',
-        suroviny: ['6 stonků koriandru', '4 rajčata', '½ červené cibule', '1 limetka', 'sůl'],
-        postup: [
-          'Rajčata a cibuli nakrájejte nadrobno.',
-          'Přidejte nasekaný koriandr, limetku a sůl.',
-          'Nechte 5 minut odležet.',
-        ],
-      },
-    ],
-  },
-  kerblik: {
-    jakTrhat: 'Berte mladé lístky dřív, než rostlina vykvete.',
-    vZime: 'Používejte čerstvý, sušený skoro nechutná.',
-    recepty: [
-      {
-        druh: 'K jídlu',
-        nazev: 'Omeleta s kerblíkem',
-        cas: '10 minut',
-        porce: '1 porce',
-        kolik: '4 snítky',
-        suroviny: ['4 snítky kerblíku', '3 vejce', '1 lžíce másla', 'sůl'],
-        postup: [
-          'Vejce prošlehejte se solí.',
-          'Nalijte na rozpuštěné máslo a nechte zvolna ztuhnout.',
-          'Posypte kerblíkem, přeložte a hned podávejte.',
-        ],
-      },
-    ],
-  },
-  celer: {
-    jakTrhat: 'Odlomte jeden vnější řapík i s listy.',
-    vZime: 'Listy zamrazte nebo usušte do polévek.',
-    recepty: [
-      {
-        druh: 'Do zásoby',
-        nazev: 'Zeleninový vývar s celerem',
-        cas: '50 minut',
-        porce: '2 litry',
-        kolik: '1 řapík s listy',
-        suroviny: ['1 řapík celeru s listy', '3 mrkve', '1 cibule', '2 l vody', 'sůl a pepř'],
-        postup: [
-          'Zeleninu nakrájejte nahrubo a zalijte studenou vodou.',
-          'Vařte zvolna 45 minut.',
-          'Sceďte a osolte. Co nesníte, zamrazte.',
-        ],
-      },
-    ],
-  },
-  majoranka: {
-    jakTrhat: 'Stříhejte horní polovinu stonku, nejlépe před květem.',
-    vZime: 'Sušená voní víc než čerstvá.',
-    recepty: [
-      {
-        druh: 'K jídlu',
-        nazev: 'Bramborák z trouby',
-        cas: '50 minut',
-        porce: '4 porce',
-        kolik: '5 snítek',
-        suroviny: ['5 snítek majoránky', '1 kg brambor', '1 vejce', '3 lžíce mouky', '2 stroužky česneku, sůl'],
-        postup: [
-          'Brambory nastrouhejte a vymačkejte vodu.',
-          'Smíchejte s vejcem, moukou, česnekem, solí a majoránkou.',
-          'Rozetřete na plech a pečte 35 minut při 200 °C.',
-        ],
-      },
-    ],
-  },
-  sladka: {
-    jakTrhat: 'Utrhněte jednotlivé lístky, stačí opravdu dva.',
-    vZime: 'Na zimu ji schováváme dovnitř. Usušené lístky sladí dál.',
-    recepty: [
-      {
-        druh: 'K pití',
-        nazev: 'Čaj slazený lístkem',
-        cas: '8 minut',
-        porce: '1 hrnek',
-        kolik: '2 lístky',
-        suroviny: ['2 sladké lístky', '5 lístků máty', '250 ml vody'],
-        postup: [
-          'Mátu a sladké lístky dejte do hrnku.',
-          'Zalijte horkou vodou a přikryjte.',
-          'Po 5 minutách slijte. Cukr už nepřidávejte.',
-        ],
-      },
-    ],
-  },
-  verbena: {
-    jakTrhat: 'Zaštípněte konec větvičky nad trojicí listů.',
-    vZime: 'Sušené lístky drží citronovou vůni celé měsíce.',
-    recepty: [
-      {
-        druh: 'K pití',
-        nazev: 'Ledový čaj s verbenou',
-        cas: '10 minut a chlazení',
-        porce: '1 litr',
-        kolik: '10 lístků',
-        suroviny: ['10 lístků verbeny', '1 l vody', '2 lžíce medu', 'led'],
-        postup: [
-          'Lístky zalijte horkou vodou a nechte 7 minut louhovat.',
-          'Slijte a vmíchejte med.',
-          'Vychlaďte a podávejte s ledem.',
-        ],
-      },
-    ],
-  },
-  rymovnik: {
-    jakTrhat: 'Odlomte jeden dužnatý list u stonku.',
-    vZime: 'Mráz nesnese, na zimu ho schováváme dovnitř.',
-    recepty: [
-      {
-        druh: 'K pití',
-        nazev: 'Čaj z rýmovníku s medem',
-        cas: '10 minut',
-        porce: '1 hrnek',
-        kolik: '2 listy',
-        suroviny: ['2 listy rýmovníku', '250 ml vody', '1 lžička medu', 'plátek citronu'],
-        postup: [
-          'Listy natrhejte a zalijte horkou vodou.',
-          'Přikryjte a nechte 7 minut louhovat.',
-          'Slijte, přidejte citron a med.',
-        ],
-      },
-    ],
-  },
-  krez: {
-    jakTrhat: 'Stříhejte mladé rostlinky nůžkami kousek nad zemí.',
-    vZime: 'Doma na vatě vyroste i v lednu.',
-    recepty: [
-      {
-        druh: 'K jídlu',
-        nazev: 'Chleba s máslem a řeřichou',
-        cas: '5 minut',
-        porce: '2 krajíce',
-        kolik: '1 špetka',
-        suroviny: ['1 špetka řeřichy', '2 krajíce chleba', 'máslo', 'sůl'],
-        postup: ['Chleba namažte máslem.', 'Hustě posypte nastříhanou řeřichou.', 'Lehce osolte.'],
-      },
-    ],
-  },
-  stovik: {
-    jakTrhat: 'Berte mladé listy, staré jsou tuhé a hodně kyselé.',
-    vZime: 'Zatáhne do země a na jaře vyroste znovu.',
-    recepty: [
-      {
-        druh: 'K jídlu',
-        nazev: 'Vajíčka s kyselým šťovíkem',
-        cas: '10 minut',
-        porce: '2 porce',
-        kolik: '4 listy',
-        suroviny: ['4 listy šťovíku', '4 vejce', '1 lžíce másla', 'sůl'],
-        postup: [
-          'Listy nakrájejte na tenké proužky.',
-          'Na másle je nechte minutu zavadnout.',
-          'Přidejte rozšlehaná vejce, osolte a zvolna míchejte.',
-        ],
-      },
-    ],
-  },
-  fenykl: {
-    jakTrhat: 'Ustřihněte jemnou nať z postranní větvičky.',
-    vZime: 'Nať zamrazte, semínka nechte uschnout do čaje.',
-    recepty: [
-      {
-        druh: 'K jídlu',
-        nazev: 'Pomeranč s fenyklovou natí',
-        cas: '10 minut',
-        porce: '2 porce',
-        kolik: '2 snítky',
-        suroviny: ['2 snítky fenyklu', '2 pomeranče', '1 lžíce olivového oleje', 'špetka soli'],
-        postup: [
-          'Pomeranče oloupejte a nakrájejte na kolečka.',
-          'Zakápněte olejem a lehce osolte.',
-          'Posypte nasekanou natí.',
-        ],
-      },
-    ],
-  },
-  cola: {
-    jakTrhat: 'Ustřihněte jednu mladou větvičku z kraje keříku.',
-    vZime: 'Keřík přezimuje venku, na jaře znovu obrazí.',
-    recepty: [
-      {
-        druh: 'K pití',
-        nazev: 'Limonáda s vůní coly',
-        cas: '5 minut a chlazení',
-        porce: '1 litr',
-        kolik: '1 větvička',
-        suroviny: ['1 větvička colového pelyňku', '1 l vody', '1 citron', '2 lžíce cukru'],
-        postup: [
-          'Cukr rozmíchejte v trošce teplé vody.',
-          'Přidejte šťávu z citronu, vodu a větvičku.',
-          'Po hodině v lednici větvičku vyndejte.',
-        ],
-      },
-    ],
-  },
-};
-
-// Krátký popisek dole na sáčku podle druhu prvního receptu.
-const POUZITI = { 'K jídlu': 'do jídla', 'K pití': 'na čaj', 'Do zásoby': 'do zásoby' };
 
 // ===== Ikony, pohlednice a vrstvy truhlíku =====
 
@@ -2931,6 +2389,22 @@ const STYLY = `
   border-top: 2px dashed var(--sediva);
   font-size: 14px;
   line-height: 1.5;
+}
+
+.zh-pozor {
+  margin: 0 0 24px;
+  padding: 14px 18px;
+  border-left: 4px solid var(--oranzova);
+  border-radius: 4px;
+  background: #fbe6d2;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.zh-tip {
+  margin-top: 20px;
+  font-size: 15px;
+  font-style: italic;
 }
 
 /* ---------- Návod ---------- */
