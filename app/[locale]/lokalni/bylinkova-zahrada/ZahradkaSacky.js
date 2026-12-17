@@ -7,6 +7,7 @@ import Image from 'next/image';
 import { POCET_RECEPTU, sadaBylinky } from './recepty-zahradka';
 import { TEXTY } from './texty-zahradka';
 import { qrSvg } from './cedulky/qr';
+import NavodSekce from '@/app/components/NavodSekce/NavodSekce';
 
 export function ZahradkaSacky({ akce = [], en = false }) {
   return (
@@ -139,6 +140,8 @@ function Zahradka({ akce }) {
           ))}
         </div>
       </section>
+
+      <NavodSekce lang={T.en ? 'en' : 'cs'} />
 
       <section id="pomoc" className="zh-pomoc">
         <div className="zh-sirka">
